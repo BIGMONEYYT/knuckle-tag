@@ -1,6 +1,6 @@
 {
- "name": "Knuckle Tag",
- "short_name": "Knuckle Tag",
+ "name": "Knuckle",
+ "short_name": "Knuckle",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",

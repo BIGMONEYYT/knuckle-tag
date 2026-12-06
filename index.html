@@ -17,11 +17,11 @@ applyRot();addEventListener('resize',applyRot);addEventListener('orientationchan
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Knuckle Tag</title>
+<title>Knuckle</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Knuckle Tag">
+<meta name="apple-mobile-web-app-title" content="Knuckle">
 <meta name="theme-color" content="#16302b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -126,7 +126,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="rot">Turn your phone sideways, or use Rotate screen in the ☰ menu</div>
 <div id="wn">Warning: the lava monkeys are speeding up!</div><div id="pad"><div id="lw"><div id="sp"><span>SPRINT</span><i id="stb"></i></div><div id="joy"><b id="kn"></b></div></div><div id="rw"><div id="ar"><div id="gn">GRENADE</div><div id="aim">AIM</div></div><div id="jr"><div id="cr">CROUCH</div><div id="jp">JUMP</div></div><div id="tg">TAG</div></div></div>
 <div id="ov">
-<h1>KNUCKLE <br><b>TAG</b></h1>
+<h1><b>KNUCKLE</b></h1>
 <p id="msg">In the lobby, turn around and walk into a portal: Tag, Coin Rush, Arena (guns) or the Cosmetics Shop.</p>
 <p>Phone: drag to look, joystick to move, then Sprint, Jump and Tag buttons. Desktop: mouse to look, WASD to move, Shift sprint, Space jump, F tag or fire, G grenade, P menu.</p>
 <p>Tip: turn your device sideways. Menu has a Full screen button.</p>
@@ -506,7 +506,7 @@ function updStats(){if(!statCv)return;const q=statCv.getContext('2d');q.fillStyl
  {const n=60,pa=new Float32Array(n*3);for(let i=0;i<n;i++){pa[i*3]=LX+(Math.random()-.5)*24;pa[i*3+1]=Math.random()*7;pa[i*3+2]=(Math.random()-.5)*24}
   const gm2=new THREE.BufferGeometry();gm2.setAttribute('position',new THREE.BufferAttribute(pa,3));MT=new THREE.Points(gm2,new THREE.PointsMaterial({map:glT,size:.5,color:0xffd88a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));MT.frustumCulled=false;scene.add(MT)}
 
- label('KNUCKLE TAG LOBBY','#ffd23f',LX,7.4,-12.4,9)}
+ label('KNUCKLE LOBBY','#ffd23f',LX,7.4,-12.4,9)}
 function dress0(AV,EQ){EQ=EQ||sv.eq;
  if(AV.cg)AV.cg.forEach(o=>o.parent&&o.parent.remove(o));AV.cg=[];
  const gold=new THREE.MeshLambertMaterial({color:0xf0b429,emissive:0x553a00}),L=c=>new THREE.MeshLambertMaterial({color:c}),hd=AV.hd,tr=AV.torso;
@@ -952,7 +952,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=9;let updPending=false;
+const BUILD=10;let updPending=false;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD))return;
  if(state==='menu'||state==='lobby'||state==='over'){location.replace(location.pathname+'?v='+j.v)}else if(!updPending){updPending=true;toast('Game update ready. Return to the lobby to get it.',4)}}).catch(()=>{})}
 setTimeout(chkUpd,1500);setInterval(chkUpd,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
