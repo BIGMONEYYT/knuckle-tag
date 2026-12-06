@@ -320,7 +320,7 @@ function mk2(color){
   M(S(.2),skin,0,-.02,.1,hd).scale.set(1.02,1,.75);
   M(S(.1),skin,0,.09,.2,hd).scale.set(2,.5,.7);
   M(S(.14),skin,0,-.1,.21,hd).scale.set(1.25,.85,.8);
-  for(const k of[-1,1]){M(S(.022,6,5),bk,k*.045,-.06,.33,hd);M(S(.034,8,6),wh,k*.08,.03,.255,hd);M(S(.021,8,6),bk,k*.08,.03,.283,hd);M(S(.06,8,6),skin2,k*.23,.0,-.01,hd).scale.set(.5,1,.8)}
+  for(const k of[-1,1]){M(S(.022,6,5),bk,k*.045,-.06,.33,hd);M(S(.046,12,10),wh,k*.085,.025,.25,hd).scale.set(1,1,.8);M(S(.026,10,8),bk,k*.085,.025,.283,hd);M(S(.008,6,5),wh,k*.085+.009,.035,.305,hd);M(S(.06,8,6),skin2,k*.23,.0,-.01,hd).scale.set(.5,1,.8)}
   M(new THREE.BoxGeometry(.14,.015,.02),bk,0,-.17,.31,hd);
   const arm=k=>{const p=new THREE.Group();p.position.set(k*.6,.56,0);torso.add(p);
    M(S(.15),mat,0,-.04,0,p);M(new THREE.CylinderGeometry(.13,.11,.36,10),mat,0,-.2,0,p);M(S(.115,10,8),mat,0,-.38,0,p);M(new THREE.CylinderGeometry(.12,.14,.3,10),mat,0,-.53,0,p);
@@ -727,7 +727,7 @@ function dress0(AV,EQ){EQ=EQ||sv.eq;
  const put=(geo,m,p,x,y,z,rx)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;p.add(o);AV.cg.push(o);return o};
  const fc=FUR[EQ.f][1];AV.mat.color.set(fc);if(EQ===sv.eq&&!P.it)hands.forEach(hn=>hn.userData.fur.color.set(fc));
  const hh=EQ.h,gg=EQ.g;
- if(hh===1){const cr=L(0xd62828);put(new THREE.SphereGeometry(.29,16,10,0,6.283,0,1.571),cr,hd,0,.02,-.02).scale.set(1.06,.98,1.17);put(new THREE.CylinderGeometry(.31,.31,.05,18,1,true),L(0xf2f2f2),hd,0,.045,-.02).scale.set(1.04,1,1.15);put(new THREE.SphereGeometry(.035,8,6),cr,hd,0,.3,-.02);const bm=put(new THREE.CylinderGeometry(.17,.17,.022,16,1,false,-1.571,3.1416),cr,hd,0,.06,.29);bm.scale.set(1.15,1,1.2)}
+ if(hh===1){const cr=L(0xd62828);put(new THREE.SphereGeometry(.29,20,12,0,6.283,0,1.571),cr,hd,0,.11,-.03).scale.set(1.06,.92,1.17);put(new THREE.CylinderGeometry(.31,.31,.05,20,1,true),L(0xf2f2f2),hd,0,.135,-.03).scale.set(1.04,1,1.15);put(new THREE.SphereGeometry(.035,8,6),cr,hd,0,.38,-.03);const bm=put(new THREE.CylinderGeometry(.17,.17,.022,16,1,false,-1.571,3.1416),cr,hd,0,.125,.3);bm.rotation.x=.12;bm.scale.set(1.15,1,1.2)}
  if(hh===2){put(new THREE.ConeGeometry(.13,.34,10),L(0xff4fa0),hd,0,.4,0);put(new THREE.SphereGeometry(.05,8,6),gold,hd,0,.58,0)}
  if(hh===3){put(new THREE.CylinderGeometry(.16,.16,.32,14),L(0x16161a),hd,0,.38,0);put(new THREE.CylinderGeometry(.27,.27,.03,16),L(0x16161a),hd,0,.22,0);put(new THREE.CylinderGeometry(.165,.165,.06,14),L(0xd62828),hd,0,.27,0)}
  if(hh===4)put(new THREE.TorusGeometry(.2,.022,8,24),new THREE.MeshBasicMaterial({color:0xfff2a0}),hd,0,.5,0,Math.PI/2);
@@ -1334,7 +1334,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=33;
+const BUILD=34;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
