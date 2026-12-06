@@ -103,7 +103,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="hud"><div id="st"></div><div id="tm"></div></div>
 <div id="cn"><span class="ci"></span><b id="cv">0</b></div>
 <button id="mb" aria-label="Menu"><i></i><i></i><i></i></button>
-<div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div></div><button id="sn">Sound: On</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
+<div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div></div><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
 <div id="shop"><div id="sh"><b>Cosmetics shop</b><span id="sm"></span><span><span class="ci"></span> <b id="sc">0</b></span><button id="bk">Back</button></div><div id="tabs"></div><div id="its"></div></div>
 <div id="amn"><b>ARENA</b><button id="am1">Play Arena</button><button id="am2">Gun Shop</button><button id="am3">Back</button></div>
 <div id="gs"><div id="gh"><b>Gun shop</b><span id="gm"></span><span><span class="ci"></span> <b id="gcc">0</b></span><button id="gb">Back</button></div><div id="gtabs"></div><div id="gits"></div></div>
@@ -131,7 +131,9 @@ if(document.readyState==='complete')setTimeout(next,0);else window.addEventListe
 window.__boot=function(){
 const $=id=>document.getElementById(id);
 const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
+const GQ=[['Low',1],['Medium',1.5],['High',2],['Max',3]];let gq=2;try{const j=JSON.parse(localStorage.getItem('kt1'));if(j&&j.gq!==undefined)gq=j.gq}catch(_){}
+function applyGQ(){R.setPixelRatio(Math.min(devicePixelRatio||1,GQ[gq][1]));R.setSize(innerWidth,innerHeight,false)}
+R.setPixelRatio(Math.min(devicePixelRatio||1,GQ[gq][1]));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
 const SKY=0x2b5a55,scene=new THREE.Scene();
 const sc=document.createElement('canvas');sc.width=2;sc.height=256;const sx=sc.getContext('2d'),gr=sx.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#1f4a6b');gr.addColorStop(.6,'#5fa58f');gr.addColorStop(1,'#e9c98a');sx.fillStyle=gr;sx.fillRect(0,0,2,256);
 scene.background=new THREE.CanvasTexture(sc);scene.fog=new THREE.Fog(0x7fb59a,45,170);
@@ -144,8 +146,8 @@ function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight(0xcfeede,0x2a3a22,.95));
 const sun=new THREE.DirectionalLight(0xffe2a8,.85);sun.position.set(20,40,10);scene.add(sun);
-sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-38;sc2.right=sc2.top=38;sc2.near=1;sc2.far=140;sun.shadow.bias=-.0006;scene.add(sun.target);
-const AN=Math.min(8,R.capabilities.getMaxAnisotropy());
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc2=sun.shadow.camera;sc2.left=sc2.bottom=-30;sc2.right=sc2.top=30;sc2.near=1;sc2.far=140;sun.shadow.bias=-.0006;scene.add(sun.target);
+const AN=Math.min(16,R.capabilities.getMaxAnisotropy());
 function tex(c,rx,ry){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=AN;return t}
 function mkc(n){const c=document.createElement('canvas');c.width=c.height=n;return c}
 const gc=mkc(256),gx=gc.getContext('2d');
@@ -585,11 +587,12 @@ function coinTick(dt){for(let ci=0,cn=mode==='rush'?coinsA.length:30;ci<cn;ci++)
  $('cv').textContent=sv.coins}
 $('pa').onclick=()=>{startMatch();lock()};$('bk').onclick=()=>{leaveShop();lock()};
 function setCam(){$('c1').className=sv.tp?'':'on';$('c3').className=sv.tp?'on':'';$('fw').style.display=sv.tp?'flex':'none';const v=sv.fov||75;$('fr').value=v;$('fl').textContent=v===75?'Regular (default) FOV':v+'°';$('fd').className=v===75?'on':''}
-function openMenu(){if(paused)return;paused=true;$('pm').style.display='flex';$('set').style.display='none';setCam();$('sn').textContent='Sound: '+(sv.snd===0?'Off':'On');document.exitPointerLock&&document.exitPointerLock()}
+function openMenu(){if(paused)return;paused=true;$('pm').style.display='flex';$('set').style.display='none';setCam();$('sn').textContent='Sound: '+(sv.snd===0?'Off':'On');$('gqb').textContent='Graphics: '+GQ[gq][0];document.exitPointerLock&&document.exitPointerLock()}
 function closeMenu(){paused=false;$('pm').style.display='none'}
 $('mb').addEventListener('pointerdown',e=>{e.preventDefault();jx=jy=0;kn.style.transform='';openMenu()});$('mb').onclick=openMenu;
 $('px').addEventListener('pointerdown',()=>{closeMenu();lock()});$('px').onclick=()=>{closeMenu();lock()};
 $('fs').onclick=()=>{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen,bad=()=>toast(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone: tap Share, then Add to Home Screen. Open it from the home screen icon for full screen.':'Full screen is blocked here. Open the link in your browser instead.',6);try{if(f){const r=f.call(el);if(r&&r.catch)r.catch(bad)}else bad()}catch(_){bad()}closeMenu()};
+$('gqb').onclick=()=>{gq=(gq+1)%GQ.length;sv.gq=gq;saveSv();applyGQ();$('gqb').textContent='Graphics: '+GQ[gq][0]};
 $('sn').onclick=()=>{sv.snd=sv.snd===0?1:0;saveSv();$('sn').textContent='Sound: '+(sv.snd===0?'Off':'On')};
 $('ps').onclick=()=>{$('set').style.display=$('set').style.display==='flex'?'none':'flex'};
 $('c1').onclick=()=>{sv.tp=false;saveSv();setCam()};$('fr').oninput=()=>{sv.fov=+$('fr').value;saveSv();setCam()};$('fd').onclick=()=>{sv.fov=75;saveSv();setCam()};$('c3').onclick=()=>{sv.tp=true;saveSv();setCam()};
