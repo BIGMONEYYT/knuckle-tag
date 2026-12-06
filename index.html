@@ -53,6 +53,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #stb{position:absolute;left:0;bottom:0;height:7px;width:100%;background:var(--sun)}
 #sp:active{border-color:#fff}
 #sp.on{background:#ffd23f66;border-color:#fff}
+#slb{position:fixed;left:max(12px,env(safe-area-inset-left));top:min(13vh,70px);z-index:7;padding:7px 13px;border-radius:16px;background:#0008;border:2px solid #7ec8ff;color:#fff;font:800 12px system-ui,sans-serif;letter-spacing:.5px;display:none;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+#slb.on{background:#3aa0ff88;border-color:#fff}
 #pv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(36vw,280px);display:none;flex-direction:column;gap:6px;pointer-events:none;text-shadow:0 2px 5px #000}
 #hpw{position:relative;height:24px;border-radius:12px;background:#0009;border:2px solid #fff6;overflow:hidden}
 #hpb{position:absolute;left:0;top:0;bottom:0;width:100%;background:#3fd16a;transition:width .12s}
@@ -119,7 +121,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="pv"><div id="hpw"><i id="hpb"></i><span id="hpt">100</span></div><div id="pr2"><div class="pc"><small>AMMO</small><b id="am">30 / 60</b></div><div class="pc"><small>GRENADES</small><b id="gc">2 / 3</b></div></div></div>
 <div id="hud"><div id="st"></div><div id="tm"></div></div>
 <div id="cn"><span class="ci"></span><b id="cv">0</b></div>
-<button id="mb" aria-label="Menu"><i></i><i></i><i></i></button>
+<button id="mb" aria-label="Menu"><i></i><i></i><i></i></button><div id="slb">SHIFT LOCK: OFF</div>
 <div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div></div><button id="rtb">Rotate screen: Off</button><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
 <div id="shop"><div id="sh"><b>Cosmetics shop</b><span id="sm"></span><span><span class="ci"></span> <b id="sc">0</b></span><button id="bk">Back</button></div><div id="tabs"></div><div id="its"></div></div>
 <div id="amn"><b>ARENA</b><button id="am1">Play Arena</button><button id="am2">Gun Shop</button><button id="am3">Back</button></div>
@@ -132,7 +134,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="ov">
 <h1><b>KNUCKLE</b></h1>
 <p id="msg">In the lobby, turn around and walk into a portal: Tag, Coin Rush, Defense (tower defense), Arena (guns) or the Cosmetics Shop.</p>
-<p>Phone: drag to look, joystick to move, then Sprint, Jump and Tag buttons. Desktop: mouse to look, WASD to move, Shift sprint, Space jump, F tag or fire, G grenade or build, C crouch, Z aim, P menu.</p>
+<p>Phone: drag to look, joystick to move, then Sprint, Jump and Tag buttons. Desktop: mouse to look, WASD to move, Shift sprint, Space jump, F tag or fire, G grenade or build, C crouch, Z aim, L shift lock (third person), P menu.</p>
 <p>Tip: turn your device sideways. Menu has a Full screen button.</p>
 <div id="nmw"><label for="nmi">Choose your name</label><input id="nmi" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Your name"></div><button id="go">Loading…</button><button id="pa" style="display:none"></button>
 </div>
@@ -747,7 +749,7 @@ $('pa').onclick=()=>{startMatch();lock()};$('bk').onclick=()=>{leaveShop();lock(
 function setCam(){$('c1').className=sv.tp?'':'on';$('c3').className=sv.tp?'on':'';$('fw').style.display=sv.tp?'flex':'none';const v=sv.fov||75;$('fr').value=v;$('fl').textContent=v===75?'Regular (default) FOV':v+'°';$('fd').className=v===75?'on':''}
 function openMenu(){if(paused)return;paused=true;$('pm').style.display='flex';$('set').style.display='none';setCam();$('sn').textContent='Sound: '+(sv.snd===0?'Off':'On');$('gqb').textContent='Graphics: '+GQ[gq][0];rtTxt();document.exitPointerLock&&document.exitPointerLock()}
 function closeMenu(){paused=false;$('pm').style.display='none'}
-$('mb').addEventListener('pointerdown',e=>{e.preventDefault();jx=jy=0;kn.style.transform='';openMenu()});$('mb').onclick=openMenu;
+$('slb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();slTog()});$('mb').addEventListener('pointerdown',e=>{e.preventDefault();jx=jy=0;kn.style.transform='';openMenu()});$('mb').onclick=openMenu;
 $('px').addEventListener('pointerdown',()=>{closeMenu();lock()});$('px').onclick=()=>{closeMenu();lock()};
 $('fs').onclick=()=>{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen,bad=()=>toast(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone: tap Share, then Add to Home Screen. Open it from the home screen icon for full screen.':'Full screen is blocked here. Open the link in your browser instead.',6);try{if(f){const r=f.call(el);if(r&&r.catch)r.catch(bad)}else bad()}catch(_){bad()}closeMenu()};
 const RTN=['Off','Left','Right'];function rtTxt(){$('rtb').textContent='Rotate screen: '+RTN[sv.rot|0]}
@@ -851,7 +853,7 @@ let tx=null,ty=0;
 $('c').addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY});
 $('c').addEventListener('touchmove',e=>{if(state==='shop'||state==='gun'||state==='amenu'||state==='pc')return;const t=e.changedTouches[0],[gx,gy]=toG(t.clientX-tx,t.clientY-ty);yaw-=gx*.006*lkF();pitch=Math.max(-1.4,Math.min(1.4,pitch-gy*.006*lkF()));tx=t.clientX;ty=t.clientY});
 let jx=0,jy=0,spr=false,stam=100,locked=false,lunge=0,rage=false,wt=0,swingT=0,gpt=null,grip=null,gcd=0;const keys={};
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)tag();if(e.code==='KeyG'&&!e.repeat)(mode==='td'?tdBuild():throwG());if(e.code==='KeyC'&&!e.repeat)cycleStance();if(e.code==='KeyZ'&&!e.repeat)setAim(!aiming)});addEventListener('keyup',e=>{keys[e.code]=0});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)tag();if(e.code==='KeyG'&&!e.repeat)(mode==='td'?tdBuild():throwG());if(e.code==='KeyC'&&!e.repeat)cycleStance();if(e.code==='KeyZ'&&!e.repeat)setAim(!aiming);if(e.code==='KeyL'&&!e.repeat&&sv.tp)slTog()});addEventListener('keyup',e=>{keys[e.code]=0});
 const joy=$('joy'),kn=$('kn');let jid=null;
 function jm(e){const r=joy.getBoundingClientRect(),h=r.width/2;let [dx,dy]=toG(e.clientX-(r.left+h),e.clientY-(r.top+h));const l=Math.hypot(dx,dy);if(l>h*.8){dx*=h*.8/l;dy*=h*.8/l}jx=dx/(h*.8);jy=-dy/(h*.8);kn.style.transform=`translate(${dx}px,${dy}px)`}
 joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(e.pointerId);jm(e)});
@@ -1189,12 +1191,14 @@ function update(dt){const M=state==='play';
   else if(time<=0)end(0,P.it?`Time's up with ${left} apes still safe.`:'Time. You survived the round!');
 }
 function gunPose(v){v.arms[1].rotation.order=v.arms[0].rotation.order='YXZ';v.arms[1].rotation.set(-1.3,.45,0);v.arms[0].rotation.set(-1.2,1.0,0)}
-let osS=0;function draw(){{const inL=CX===LX;for(const l of LBL)l.visible=inL;const inD=CX===DSX;if(DG.visible!==inD){DG.visible=inD;scene.fog.color.setHex(inD?0xe8cf9e:0x7fb59a);cam.far=inD?210:320;cam.updateProjectionMatrix();scene.fog.near=inD?55:45;scene.fog.far=inD?190:170}if(inD&&state==='play')desertTick(1/60)}
+let osS=0,slV=null;function slUpd(){const b=$('slb');b.textContent='SHIFT LOCK: '+(sv.sl?'ON':'OFF');b.className=sv.sl?'on':''}
+function slTog(){sv.sl=sv.sl?0:1;saveSv();slUpd();toast(sv.sl?'Shift lock on: camera over your shoulder':'Shift lock off',1.2)}
+function draw(){{const v=!!sv.tp&&(state==='play'||state==='lobby')&&!paused;if(v!==slV){slV=v;$('slb').style.display=v?'block':'none';if(v)slUpd()}}{const inL=CX===LX;for(const l of LBL)l.visible=inL;const inD=CX===DSX;if(DG.visible!==inD){DG.visible=inD;scene.fog.color.setHex(inD?0xe8cf9e:0x7fb59a);cam.far=inD?210:320;cam.updateProjectionMatrix();scene.fog.near=inD?55:45;scene.fog.far=inD?190:170}if(inD&&state==='play')desertTick(1/60)}
   {const a=emg.attributes.position.array;for(let i=0;i<EN;i++){a[i*3+1]+=.012+.004*Math.sin(i);a[i*3]+=Math.sin(tt+i)*.006;if(a[i*3+1]>14)a[i*3+1]=0}emg.attributes.position.needsUpdate=true}
   sun.position.set(P.p.x+30,P.p.y+55,P.p.z+20);sun.target.position.copy(P.p);
   const tp=!!sv.tp&&(state==='play'||state==='lobby');const fb=tp?(sv.fov||75):75,fv=aiming&&state==='play'&&mode==='pvp'?fb*(W.az/75):fb;fvS+=(fv-fvS)*Math.min(1,14*.016);if(Math.abs(fvS-fv)<.05)fvS=fv;if(cam.fov!==fvS){cam.fov=fvS;cam.updateProjectionMatrix()}
   chS+=(CHT[stance]-chS)*Math.min(1,12*.016);scS+=(SSC[stance]-scS)*Math.min(1,12*.016);tlS+=((stance===2?1.5:0)-tlS)*Math.min(1,10*.016);
-  osS+=((tp&&state==='play'&&mode==='pvp'?(aiming?.75:.95):0)-osS)*Math.min(1,10*.016);if(tp){const cp=Math.cos(pitch),dd=aiming&&mode==='pvp'?3.2:4.2;cam.position.set(P.p.x+Math.sin(yaw)*cp*dd+Math.cos(yaw)*osS,Math.max(.4,P.p.y+chS+.4-Math.sin(pitch)*dd),P.p.z+Math.cos(yaw)*cp*dd-Math.sin(yaw)*osS)}else cam.position.set(P.p.x,P.p.y+chS,P.p.z);cam.rotation.set(pitch,yaw,0);
+  osS+=((tp&&sv.sl?(aiming&&state==='play'&&mode==='pvp'?.75:.95):0)-osS)*Math.min(1,10*.016);if(tp){const cp=Math.cos(pitch),dd=aiming&&mode==='pvp'?3.2:4.2;cam.position.set(P.p.x+Math.sin(yaw)*cp*dd+Math.cos(yaw)*osS,Math.max(.4,P.p.y+chS+.4-Math.sin(pitch)*dd),P.p.z+Math.cos(yaw)*cp*dd-Math.sin(yaw)*osS)}else cam.position.set(P.p.x,P.p.y+chS,P.p.z);cam.rotation.set(pitch,yaw,0);
   let gripOn=false;const gl=new THREE.Vector3();if(grip&&!tp&&state==='play'){cam.updateMatrixWorld();gl.copy(grip.pt);cam.worldToLocal(gl);const gd=gl.length()||1;gripOn=true}
   BP.visible=tp&&stance===2&&state==='play'&&mode==='pvp'&&!P.dead;if(BP.visible){BP.position.set(P.p.x-Math.sin(yaw)*1.0,P.p.y+.4,P.p.z-Math.cos(yaw)*1.0);BP.rotation.set(Math.max(-.5,Math.min(.5,pitch)),yaw,0);BP.scale.setScalar(W.sc)}
   PV.g.visible=tp;if(tp||state==='lobby'){const spd=Math.hypot(P.v.x,P.v.z),sw=Math.sin(tt*9)*Math.min(1,spd/6);PV.g.position.copy(P.p);PV.g.position.y+=.5*(tlS/1.5);PV.g.position.x+=Math.sin(yaw)*1.25*(tlS/1.5);PV.g.position.z+=Math.cos(yaw)*1.25*(tlS/1.5);PV.g.scale.set(.88,.88*scS,.88);PV.g.rotation.y=yaw+Math.PI;PV.g.rotation.x=tlS;PV.sh.visible=tlS<.3;const gr=!!grip||!!P.clg;const pk=tlS/1.5;PV.arms[0].rotation.x=gr?-2.7:sw*1.1*(1-pk)-2.95*pk;PV.arms[1].rotation.x=gr?-2.7:-sw*1.1*(1-pk)-2.75*pk;{const hg=state==='play'&&mode==='pvp'&&!P.dead&&stance!==2&&!gr;if(!PV.gun){PV.gun=mkGun(1.3);PV.gun.position.set(0,-.74,.06);PV.arms[1].add(PV.gun)}PV.gun.visible=hg;if(hg){setGun(PV.gun,gunKey());const ar=aiming?-1.55:-1.3;PV.arms[1].rotation.x=ar;PV.arms[1].rotation.z=0;PV.gun.rotation.set(-ar,Math.PI,0);PV.arms[0].rotation.x=ar+.15;PV.arms[0].rotation.z=-.35}else{PV.arms[0].rotation.z=0}}PV.legs[0].rotation.x=-sw*.9;PV.legs[1].rotation.x=sw*.9;PV.torso.rotation.x=state==='lobby'?.05+Math.min(.12,spd*.012):.18+Math.min(.34,spd*.027)*(1-tlS/1.5);if(PV.on!==P.it){PV.on=P.it;lava(PV.mat,P.it,FUR[sv.eq.f][1])}if(P.it)PV.mat.emissiveIntensity=.9+.5*Math.sin(tt*5)}
@@ -1233,7 +1237,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=23;let updPending=false;
+const BUILD=24;let updPending=false;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD))return;
  if(state==='menu'||state==='lobby'||state==='over'){location.replace(location.pathname+'?v='+j.v)}else if(!updPending){updPending=true;toast('Game update ready. Return to the lobby to get it.',4)}}).catch(()=>{})}
 setTimeout(chkUpd,1500);setInterval(chkUpd,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
