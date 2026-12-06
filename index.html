@@ -54,6 +54,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #sp:active{border-color:#fff}
 #sp.on{background:#ffd23f66;border-color:#fff}
 #slb{position:fixed;left:max(12px,env(safe-area-inset-left));top:min(13vh,70px);z-index:7;padding:7px 13px;border-radius:16px;background:#0008;border:2px solid #7ec8ff;color:#fff;font:800 12px system-ui,sans-serif;letter-spacing:.5px;display:none;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+#upd{position:fixed;inset:0;z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#1d3a45,#0b1418);color:#fff;text-align:center;padding:20px;font-family:system-ui,sans-serif}
+#upd h2{margin:0;font:900 min(7vw,44px) Impact,'Arial Black',sans-serif;color:#ffd23f;letter-spacing:1px}#upd p{margin:0;max-width:520px;font-size:min(4vw,18px);opacity:.9}
+.uspin{width:46px;height:46px;border-radius:50%;border:5px solid #ffffff33;border-top-color:#ffd23f;animation:usp 1s linear infinite}@keyframes usp{to{transform:rotate(360deg)}}
 #slb.on{background:#3aa0ff88;border-color:#fff}
 #pv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(36vw,280px);display:none;flex-direction:column;gap:6px;pointer-events:none;text-shadow:0 2px 5px #000}
 #hpw{position:relative;height:24px;border-radius:12px;background:#0009;border:2px solid #fff6;overflow:hidden}
@@ -121,7 +124,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="pv"><div id="hpw"><i id="hpb"></i><span id="hpt">100</span></div><div id="pr2"><div class="pc"><small>AMMO</small><b id="am">30 / 60</b></div><div class="pc"><small>GRENADES</small><b id="gc">2 / 3</b></div></div></div>
 <div id="hud"><div id="st"></div><div id="tm"></div></div>
 <div id="cn"><span class="ci"></span><b id="cv">0</b></div>
-<button id="mb" aria-label="Menu"><i></i><i></i><i></i></button><div id="slb">SHIFT LOCK: OFF</div>
+<button id="mb" aria-label="Menu"><i></i><i></i><i></i></button><div id="slb">SHIFT LOCK: OFF</div><div id="upd"><div class="uspin"></div><h2 id="ut1">Game is being updated</h2><p id="ut2">Come back soon!</p></div>
 <div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div></div><button id="rtb">Rotate screen: Off</button><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
 <div id="shop"><div id="sh"><b>Cosmetics shop</b><span id="sm"></span><span><span class="ci"></span> <b id="sc">0</b></span><button id="bk">Back</button></div><div id="tabs"></div><div id="its"></div></div>
 <div id="amn"><b>ARENA</b><button id="am1">Play Arena</button><button id="am2">Gun Shop</button><button id="am3">Back</button></div>
@@ -661,7 +664,7 @@ function buy(i){const it=CAT[tab][1][i],cost=it[it.length-1],key=tab+i;
  sv.eq[tab]=i;saveSv();$('sm').textContent='';$('cv').textContent=sv.coins;dress();renderShop()}
 $('shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='bk')return;if(b.dataset.t){tab=b.dataset.t;renderShop()}else if(b.dataset.i!==undefined)buy(+b.dataset.i)});
 function setState(s){state=s;$('pad').style.visibility=(s==='play'||s==='lobby')?'visible':'hidden';$('shop').style.display=s==='shop'?'block':'none';$('mb').style.display=(s==='play'||s==='lobby')?'flex':'none';$('amn').style.display=s==='amenu'?'flex':'none';$('cr').style.display=s==='play'?'flex':'none';$('aim').style.display=(s==='play'&&mode==='pvp')?'flex':'none';if(s!=='play'){setStance(0);setAim(false)}$('gs').style.display=s==='gun'?'block':'none';$('pc2').style.display=s==='pc'?'flex':'none'}
-function enterLobby(){$('cmp').style.display='none';if(updPending){setTimeout(chkUpd,50)}tdClear();$('gn').textContent='GRENADE';updStats();firing=false;gunsOn(false);$('xh').style.display='none';$('dm').style.opacity=0;$('tg').textContent='INTERACT';$('tg').style.fontSize='min(2.6vw,4.2vh,15px)';$('pv').style.display='none';$('gn').style.display='none';P.dead=false;ents.forEach(e=>{if(!e.isP){e.off=false;e.dead=false}});CX=LX;ents.forEach(e=>{if(e.vis)e.vis.g.visible=false});P.p.set(LX,0,-8.5);P.v.set(0,0,0);yaw=0;pitch=0;setIt(P,false);P.stun=0;rage=false;wt=0;grip=null;$('wn').style.opacity=0;$('ov').style.display='none';$('pa').style.display='none';setState('lobby')}
+function enterLobby(){$('cmp').style.display='none';tdClear();$('gn').textContent='GRENADE';updStats();firing=false;gunsOn(false);$('xh').style.display='none';$('dm').style.opacity=0;$('tg').textContent='INTERACT';$('tg').style.fontSize='min(2.6vw,4.2vh,15px)';$('pv').style.display='none';$('gn').style.display='none';P.dead=false;ents.forEach(e=>{if(!e.isP){e.off=false;e.dead=false}});CX=LX;ents.forEach(e=>{if(e.vis)e.vis.g.visible=false});P.p.set(LX,0,-8.5);P.v.set(0,0,0);yaw=0;pitch=0;setIt(P,false);P.stun=0;rage=false;wt=0;grip=null;$('wn').style.opacity=0;$('ov').style.display='none';$('pa').style.display='none';setState('lobby')}
 function toast(t,sec){$('wn').textContent=t;wt=sec}
 function startMatch(m){mode=m||mode||'tag';CX=mode==='td'?DSX:0;reset();runCoins=0;P.inv=0;P.dead=false;firing=false;
  ents.forEach(e=>{if(!e.isP){e.off=false;e.dead=false}});
@@ -1238,10 +1241,17 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=25;let updPending=false;
-function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD))return;
- if(state==='menu'||state==='lobby'||state==='over'){location.replace(location.pathname+'?v='+j.v)}else if(!updPending){updPending=true;toast('Game update ready. Return to the lobby to get it.',4)}}).catch(()=>{})}
-setTimeout(chkUpd,1500);setInterval(chkUpd,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
+const BUILD=26;
+let updOn=false,updT=null;
+function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
+ try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
+ try{dispatchEvent(new Event('pagehide'))}catch(_){}room=null;clearInterval(updT);updT=setInterval(chkUpd,10000)}
+function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j)return;
+ const maint=!!j.m&&(!j.t||Date.now()-j.t<45*60000);
+ if(maint){showUpd('Game is being updated','Come back soon! This page will reload by itself when the update is done.');return}
+ if(j.v>BUILD){showUpd('Update ready!','Loading the new version of Knuckle...');setTimeout(()=>location.replace(location.pathname+'?v='+j.v),2500);return}
+ if(updOn)location.replace(location.pathname+'?v='+BUILD+'&r='+Date.now())}).catch(()=>{})}
+setTimeout(chkUpd,1500);setInterval(()=>{if(!updOn)chkUpd()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
 
 };
 </script>
