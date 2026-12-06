@@ -125,7 +125,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="hud"><div id="st"></div><div id="tm"></div></div>
 <div id="cn"><span class="ci"></span><b id="cv">0</b></div>
 <button id="mb" aria-label="Menu"><i></i><i></i><i></i></button><div id="slb">SHIFT LOCK: OFF</div><div id="upd"><div class="uspin"></div><h2 id="ut1">Game is being updated</h2><p id="ut2">Come back soon!</p></div>
-<div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div></div><button id="rtb">Rotate screen: Off</button><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
+<div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div></div><button id="rtb">Rotate screen: Off</button><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="svc">Copy save code</button><button id="svl">Load save code</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
 <div id="shop"><div id="sh"><b>Cosmetics shop</b><span id="sm"></span><span><span class="ci"></span> <b id="sc">0</b></span><button id="bk">Back</button></div><div id="tabs"></div><div id="its"></div></div>
 <div id="amn"><b>ARENA</b><button id="am1">Play Arena</button><button id="am4">Duels (1v1)</button><button id="am2">Gun Shop</button><button id="am3">Back</button></div>
 <div id="gs"><div id="gh"><b>Gun shop</b><span id="gm"></span><span><span class="ci"></span> <b id="gcc">0</b></span><button id="gb">Back</button></div><div id="gtabs"></div><div id="gits"></div></div>
@@ -817,7 +817,12 @@ $('pa').onclick=()=>{if(lastDuel){enterDuelLobby()}else startMatch();lock()};$('
 function setCam(){$('c1').className=sv.tp?'':'on';$('c3').className=sv.tp?'on':'';$('fw').style.display=sv.tp?'flex':'none';const v=sv.fov||75;$('fr').value=v;$('fl').textContent=v===75?'Regular (default) FOV':v+'°';$('fd').className=v===75?'on':''}
 function openMenu(){if(paused)return;paused=true;$('pm').style.display='flex';$('set').style.display='none';setCam();$('sn').textContent='Sound: '+(sv.snd===0?'Off':'On');$('gqb').textContent='Graphics: '+GQ[gq][0];rtTxt();document.exitPointerLock&&document.exitPointerLock()}
 function closeMenu(){paused=false;$('pm').style.display='none'}
-$('slb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();slTog()});$('mb').addEventListener('pointerdown',e=>{e.preventDefault();jx=jy=0;kn.style.transform='';openMenu()});$('mb').onclick=openMenu;
+$('slb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();slTog()});$('svc').onclick=()=>{saveSv();let code='';try{code='KN1-'+btoa(unescape(encodeURIComponent(JSON.stringify(sv))))}catch(_){toast('Could not make a save code',2);return}
+ const fb=()=>{try{prompt('Copy this save code and keep it somewhere safe (like Notes):',code)}catch(_){}};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>toast('Save code copied! Paste it into Notes to keep it safe.',4)).catch(fb);else fb()}catch(_){fb()}};
+$('svl').onclick=()=>{let c=null;try{c=prompt('Paste your save code:')}catch(_){}if(!c)return;c=c.trim().replace(/^KN1-/,'');
+ try{const o=JSON.parse(decodeURIComponent(escape(atob(c))));if(!o||typeof o!=='object'||typeof o.coins!=='number'||!o.own||!o.eq)throw 0;localStorage.setItem('kt1',JSON.stringify(o));toast('Save loaded! Reloading...',2);setTimeout(()=>location.reload(),900)}catch(_){toast('That save code did not work. Copy the whole code and try again.',4)}};
+$('mb').addEventListener('pointerdown',e=>{e.preventDefault();jx=jy=0;kn.style.transform='';openMenu()});$('mb').onclick=openMenu;
 $('px').addEventListener('pointerdown',()=>{closeMenu();lock()});$('px').onclick=()=>{closeMenu();lock()};
 $('fs').onclick=()=>{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen,bad=()=>toast(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone: tap Share, then Add to Home Screen. Open it from the home screen icon for full screen.':'Full screen is blocked here. Open the link in your browser instead.',6);try{if(f){const r=f.call(el);if(r&&r.catch)r.catch(bad)}else bad()}catch(_){bad()}closeMenu()};
 const RTN=['Off','Left','Right'];function rtTxt(){$('rtb').textContent='Rotate screen: '+RTN[sv.rot|0]}
@@ -1309,7 +1314,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=31;
+const BUILD=32;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
