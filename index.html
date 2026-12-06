@@ -511,8 +511,8 @@ function duelLobbyTick(dt){const onPad=i=>Math.hypot(P.p.x-DPAD[i].x,P.p.z-DPAD[
  $('st').className='';$('tm').textContent='';$('cv').textContent=sv.coins;
  if(P.p.z>9.6)enterLobby()}
 function startDuel(opp,side){startMatch('pvp');duel={opp,side,me:0,op:0,rt:0,rnd:1,lock:false,seen:false,gone:0};lastDuel=true;CX=DAX;time=1e9;
- pk.forEach(g=>{g.visible=false;g.userData.rt=-99});BOTS.forEach((b,i)=>setBotOff(b,!(opp==='bot'&&i===0)));duelRound();toast('DUEL! First to 3 rounds wins',2.5)}
-function duelRound(){const s=duel.side?1:-1;P.p.set(DAX+s*22,0,0);P.v.set(0,0,0);yaw=s>0?Math.PI/2:-Math.PI/2;pitch=0;P.hp=100;P.dead=false;P.inv=1.5;P.lh=0;ammo=MAXA;gren=2;$('dm').style.opacity=0;
+ pk.forEach(g=>{g.visible=false;g.userData.rt=-99});BOTS.forEach((b,i)=>setBotOff(b,!(opp==='bot'&&i===0)));duelRound();toast('DUEL! First to 3 rounds wins. Loadout '+(sv.ls+1)+': '+W.n+' + '+(GT.n||'grenade'),3)}
+function duelRound(){applyLoadout();const s=duel.side?1:-1;P.p.set(DAX+s*22,0,0);P.v.set(0,0,0);yaw=s>0?Math.PI/2:-Math.PI/2;pitch=0;P.hp=100;P.dead=false;P.inv=1.5;P.lh=0;ammo=MAXA;gren=2;$('dm').style.opacity=0;
  if(duel.opp==='bot'){const b=BOTS[0];b.p.set(DAX-s*22,0,0);b.v.set(0,0,0);b.hp=100;b.dead=false;b.dy=0;b.deadT=0;b.fcd=1.6;b.stun=0;b.vis.g.visible=true;b.vis.g.scale.setScalar(1);b.vis.g.rotation.z=0;b.T=P}
  duel.lock=false;duel.seen=false}
 function duelTick(dt){const d=duel;let on='Bot';
@@ -1095,9 +1095,11 @@ function aiPvp(b,dt){
   const T=b.T;
   const TP=T||P,dx=TP.p.x-b.p.x,dz=TP.p.z-b.p.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;b.ph+=dt;
   const sn=T&&seen(TP),tw=!T?0:(!sn||d>16)?1:d<7?-1:.2,sd=Math.sin(b.ph*.9)*.8;let mx=ux*tw-uz*sd,mz=uz*tw+ux*sd;
-  if(Math.abs(b.p.x)>62)mx-=b.p.x*.05;if(Math.abs(b.p.z)>62)mz-=b.p.z*.05;
+  {const rx=b.p.x-CX,lx=duel?23:62,lz=duel?13:62;if(Math.abs(rx)>lx)mx-=rx*.05;if(Math.abs(b.p.z)>lz)mz-=b.p.z*.05}
   if(b.perchT>0&&b.pl){b.perchT-=dt;const L=b.pl;if(b.p.y<L.top-1.2){mx=L.x-b.p.x;mz=L.z-b.p.z;b.pt=.3}else{mx=L.hx-b.p.x;mz=L.hz-b.p.z;if(Math.hypot(mx,mz)<1.2)mx=mz=0}}
-  else if(LAD.length&&b.p.y<1&&(Math.random()<dt*(b.hp<45?.8:.03))){let bl=null,bd2=1e9;for(const L of LAD){const dd=Math.hypot(L.x-b.p.x,L.z-b.p.z);if(dd<bd2){bd2=dd;bl=L}}if(bl&&bd2<45){b.pl=bl;b.perchT=12}}
+  else if(CX===0&&LAD.length&&b.p.y<1&&(Math.random()<dt*(b.hp<45?.8:.03))){let bl=null,bd2=1e9;for(const L of LAD){const dd=Math.hypot(L.x-b.p.x,L.z-b.p.z);if(dd<bd2){bd2=dd;bl=L}}if(bl&&bd2<45){b.pl=bl;b.perchT=12}}
+  if(b.hit)b.stk=(b.stk||0)+dt;else b.stk=Math.max(0,(b.stk||0)-dt*.5);if(b.stk>.45){b.dvT=1+Math.random()*.6;b.sdir=Math.random()<.5?1:-1;b.stk=0}
+  if(b.dvT>0){b.dvT-=dt;const q=mx;mx=-mz*b.sdir+mx*.2;mz=q*b.sdir+mz*.2}
   const l=Math.hypot(mx,mz)||1,k=Math.min(1,6*dt);b.v.x+=(mx/l*5.2-b.v.x)*k;b.v.z+=(mz/l*5.2-b.v.z)*k;
   b.jc=Math.max(0,(b.jc||0)-dt);if(b.hit&&b.grounded&&b.jc<=0){b.v.y=9.5;b.jc=.6}else if(b.grounded&&Math.random()<dt*.35)b.v.y=8;
   b.fcd-=dt;if(b.fcd<=0&&T&&d<38&&b.stun<=0){
@@ -1296,7 +1298,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=27;
+const BUILD=28;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
