@@ -360,7 +360,7 @@ const GRENS={frag:{n:'Frag',cost:0,r:7,dm:130,st:.3,col:0xff8a1f,info:'Standard 
 let AC=null,NB=null;
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;NB=AC.createBuffer(1,n,n);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}catch(_){AC=false}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f0,f1,dur,type,vol,delay){const a=ac();if(!a||sv.snd===0)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}
-function bark(vol){const a=ac();if(!a||sv.snd===0)return;const t=a.currentTime,d=.16,b=330+Math.random()*60;
+function barkS(vol){const a=ac();if(!a||sv.snd===0)return;const t=a.currentTime,d=.16,b=330+Math.random()*60;
  const o=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o2.type='square';
  o.frequency.setValueAtTime(b*.8,t);o.frequency.linearRampToValueAtTime(b*1.25,t+.035);o.frequency.exponentialRampToValueAtTime(b*.55,t+d);o2.frequency.setValueAtTime(b*.401,t);o2.frequency.exponentialRampToValueAtTime(b*.27,t+d);
  f.type='bandpass';f.frequency.setValueAtTime(1100,t);f.frequency.exponentialRampToValueAtTime(600,t+d);f.Q.value=1.6;
@@ -384,7 +384,7 @@ function snd(k,w){try{switch(k){
  case'boom':noise(.6,.7,1800);tone(90,25,.5,'sine',.5);break;
  case'throw':noise(.12,.15,1500);break;
  case'coin':tone(1100,1700,.08,'sine',.16);tone(1700,2300,.08,'sine',.1,.06);break;
- case'jump':bark(.5);break;
+ case'jump':barkS(.5);break;
  case'djump':fart(.55);noise(.15,.06,900);break;
  case'swing':noise(.12,.18,1200);break;
  case'hurt':tone(160,60,.15,'sawtooth',.25);noise(.1,.2,900);break;
@@ -1359,7 +1359,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=40;
+const BUILD=41;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
