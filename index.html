@@ -64,7 +64,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #ar{display:flex;align-items:flex-end;gap:min(10px,1.6vh)}#aim{display:none;width:min(17vw,15vh,76px);aspect-ratio:1;border-radius:50%;background:#6fd3ff33;border:3px solid #6fd3ff;align-items:center;justify-content:center;font-weight:800;font-size:13px}#aim.on{background:#6fd3ffcc;color:#10241f}
 #gn:active{background:#ffaa33aa}
 #xh{position:fixed;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;display:none;pointer-events:none}
-#xh::before,#xh::after{content:"";position:absolute;filter:drop-shadow(0 0 1px #000)}
+#xh::before,#xh::after{content:"";position:absolute;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
 #xh.hm{animation:hmk .18s ease-out}#xh.hk{animation:hmk .3s ease-out;filter:drop-shadow(0 0 4px #ff3b2f) hue-rotate(150deg) saturate(8)}
 @keyframes hmk{0%{transform:scale(1.9) rotate(45deg)}100%{transform:scale(1) rotate(0)}}
 #xh::before{left:7px;top:0;width:2px;height:16px;background:linear-gradient(#fff 0 30%,transparent 30% 70%,#fff 70%)}
@@ -1003,7 +1003,7 @@ function raySph(ox,oy,oz,dx,dy,dz,cx,cy,cz,r){const lx=cx-ox,ly=cy-oy,lz=cz-oz,t
 function spawnPt(av){for(let t=0;t<60;t++){const x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(boxes.some(q=>Math.abs(x-q.x)<q.hw+1.4&&Math.abs(z-q.z)<q.hd+1.4))continue;if(av&&Math.hypot(x-av.p.x,z-av.p.z)<35)continue;return{x,z}}return{x:0,z:0}}
 const MZV=new THREE.Vector3();function muzzleW(){const g=sv.tp?(stance===2?BPG:PV.gun):PG;if(!g||!g.visible||g.userData.mz===undefined)return null;g.updateMatrixWorld(true);return g.localToWorld(MZV.set(0,.045,g.userData.mz))}
 function fire(){if(state!=='play'||mode!=='pvp'||paused||fcd>0||P.dead)return;if(ammo<=0){fcd=.35;toast('Out of ammo. Find an ammo crate!',1);return}ammo--;shotN++;fcd=W.cd;gunKick=1;snd('shot',W);cam.getWorldDirection(dir);
-  const ox=P.p.x,oy=P.p.y+chS,oz=P.p.z,acc=new Map();
+  const ox=P.p.x,oy=P.p.y+chS,oz=P.p.z,acc=new Map();if(sv.tp){const c=cam.position,tw=rayWall(c.x,c.y,c.z,dir.x,dir.y,dir.z,80),ax=c.x+dir.x*tw-ox,ay=c.y+dir.y*tw-oy,az=c.z+dir.z*tw-oz,al=Math.hypot(ax,ay,az)||1;dir.set(ax/al,ay/al,az/al)}
   for(let pi=0;pi<W.pel;pi++){let dx=dir.x+(Math.random()-.5)*2*W.sp,dy=dir.y+(Math.random()-.5)*2*W.sp,dz=dir.z+(Math.random()-.5)*2*W.sp;const nl=Math.hypot(dx,dy,dz);dx/=nl;dy/=nl;dz/=nl;
   let best=rayWall(ox,oy,oz,dx,dy,dz,80),hit=null,head=false,gnd=false;const wn=RWN.slice();{const gt=dy<-1e-4?-oy/dy:Infinity;if(gt<best){best=gt;gnd=true}}
   for(const b of ents){if(b.isP||b.off||b.dead||(b.isR&&!(b.act&&b.md==='pvp'&&mode==='pvp')))continue;const th=raySph(ox,oy,oz,dx,dy,dz,b.p.x,b.p.y+1.7,b.p.z,.32),tb=Math.min(raySph(ox,oy,oz,dx,dy,dz,b.p.x,b.p.y+1.1,b.p.z,.55),raySph(ox,oy,oz,dx,dy,dz,b.p.x,b.p.y+.5,b.p.z,.5)),t=Math.min(th,tb);if(t<best){best=t;hit=b;head=th<=tb}}
@@ -1189,12 +1189,12 @@ function update(dt){const M=state==='play';
   else if(time<=0)end(0,P.it?`Time's up with ${left} apes still safe.`:'Time. You survived the round!');
 }
 function gunPose(v){v.arms[1].rotation.order=v.arms[0].rotation.order='YXZ';v.arms[1].rotation.set(-1.3,.45,0);v.arms[0].rotation.set(-1.2,1.0,0)}
-function draw(){{const inL=CX===LX;for(const l of LBL)l.visible=inL;const inD=CX===DSX;if(DG.visible!==inD){DG.visible=inD;scene.fog.color.setHex(inD?0xe8cf9e:0x7fb59a);cam.far=inD?210:320;cam.updateProjectionMatrix();scene.fog.near=inD?55:45;scene.fog.far=inD?190:170}if(inD&&state==='play')desertTick(1/60)}
+let osS=0;function draw(){{const inL=CX===LX;for(const l of LBL)l.visible=inL;const inD=CX===DSX;if(DG.visible!==inD){DG.visible=inD;scene.fog.color.setHex(inD?0xe8cf9e:0x7fb59a);cam.far=inD?210:320;cam.updateProjectionMatrix();scene.fog.near=inD?55:45;scene.fog.far=inD?190:170}if(inD&&state==='play')desertTick(1/60)}
   {const a=emg.attributes.position.array;for(let i=0;i<EN;i++){a[i*3+1]+=.012+.004*Math.sin(i);a[i*3]+=Math.sin(tt+i)*.006;if(a[i*3+1]>14)a[i*3+1]=0}emg.attributes.position.needsUpdate=true}
   sun.position.set(P.p.x+30,P.p.y+55,P.p.z+20);sun.target.position.copy(P.p);
   const tp=!!sv.tp&&(state==='play'||state==='lobby');const fb=tp?(sv.fov||75):75,fv=aiming&&state==='play'&&mode==='pvp'?fb*(W.az/75):fb;fvS+=(fv-fvS)*Math.min(1,14*.016);if(Math.abs(fvS-fv)<.05)fvS=fv;if(cam.fov!==fvS){cam.fov=fvS;cam.updateProjectionMatrix()}
   chS+=(CHT[stance]-chS)*Math.min(1,12*.016);scS+=(SSC[stance]-scS)*Math.min(1,12*.016);tlS+=((stance===2?1.5:0)-tlS)*Math.min(1,10*.016);
-  if(tp){const cp=Math.cos(pitch);cam.position.set(P.p.x+Math.sin(yaw)*cp*4.2,Math.max(.4,P.p.y+chS+.4-Math.sin(pitch)*4.2),P.p.z+Math.cos(yaw)*cp*4.2)}else cam.position.set(P.p.x,P.p.y+chS,P.p.z);cam.rotation.set(pitch,yaw,0);
+  osS+=((tp&&state==='play'&&mode==='pvp'?(aiming?.75:.95):0)-osS)*Math.min(1,10*.016);if(tp){const cp=Math.cos(pitch),dd=aiming&&mode==='pvp'?3.2:4.2;cam.position.set(P.p.x+Math.sin(yaw)*cp*dd+Math.cos(yaw)*osS,Math.max(.4,P.p.y+chS+.4-Math.sin(pitch)*dd),P.p.z+Math.cos(yaw)*cp*dd-Math.sin(yaw)*osS)}else cam.position.set(P.p.x,P.p.y+chS,P.p.z);cam.rotation.set(pitch,yaw,0);
   let gripOn=false;const gl=new THREE.Vector3();if(grip&&!tp&&state==='play'){cam.updateMatrixWorld();gl.copy(grip.pt);cam.worldToLocal(gl);const gd=gl.length()||1;gripOn=true}
   BP.visible=tp&&stance===2&&state==='play'&&mode==='pvp'&&!P.dead;if(BP.visible){BP.position.set(P.p.x-Math.sin(yaw)*1.0,P.p.y+.4,P.p.z-Math.cos(yaw)*1.0);BP.rotation.set(Math.max(-.5,Math.min(.5,pitch)),yaw,0);BP.scale.setScalar(W.sc)}
   PV.g.visible=tp;if(tp||state==='lobby'){const spd=Math.hypot(P.v.x,P.v.z),sw=Math.sin(tt*9)*Math.min(1,spd/6);PV.g.position.copy(P.p);PV.g.position.y+=.5*(tlS/1.5);PV.g.position.x+=Math.sin(yaw)*1.25*(tlS/1.5);PV.g.position.z+=Math.cos(yaw)*1.25*(tlS/1.5);PV.g.scale.set(.88,.88*scS,.88);PV.g.rotation.y=yaw+Math.PI;PV.g.rotation.x=tlS;PV.sh.visible=tlS<.3;const gr=!!grip||!!P.clg;const pk=tlS/1.5;PV.arms[0].rotation.x=gr?-2.7:sw*1.1*(1-pk)-2.95*pk;PV.arms[1].rotation.x=gr?-2.7:-sw*1.1*(1-pk)-2.75*pk;{const hg=state==='play'&&mode==='pvp'&&!P.dead&&stance!==2&&!gr;if(!PV.gun){PV.gun=mkGun(1.3);PV.gun.position.set(0,-.74,.06);PV.arms[1].add(PV.gun)}PV.gun.visible=hg;if(hg){setGun(PV.gun,gunKey());const ar=aiming?-1.55:-1.3;PV.arms[1].rotation.x=ar;PV.arms[1].rotation.z=0;PV.gun.rotation.set(-ar,Math.PI,0);PV.arms[0].rotation.x=ar+.15;PV.arms[0].rotation.z=-.35}else{PV.arms[0].rotation.z=0}}PV.legs[0].rotation.x=-sw*.9;PV.legs[1].rotation.x=sw*.9;PV.torso.rotation.x=state==='lobby'?.05+Math.min(.12,spd*.012):.18+Math.min(.34,spd*.027)*(1-tlS/1.5);if(PV.on!==P.it){PV.on=P.it;lava(PV.mat,P.it,FUR[sv.eq.f][1])}if(P.it)PV.mat.emissiveIntensity=.9+.5*Math.sin(tt*5)}
@@ -1233,7 +1233,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=22;let updPending=false;
+const BUILD=23;let updPending=false;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD))return;
  if(state==='menu'||state==='lobby'||state==='over'){location.replace(location.pathname+'?v='+j.v)}else if(!updPending){updPending=true;toast('Game update ready. Return to the lobby to get it.',4)}}).catch(()=>{})}
 setTimeout(chkUpd,1500);setInterval(chkUpd,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpd()});
