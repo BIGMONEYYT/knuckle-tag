@@ -846,7 +846,7 @@ function netTick(dt){
   const o={x:+P.p.x.toFixed(2),y:+P.p.y.toFixed(2),z:+P.p.z.toFixed(2),yaw:+yaw.toFixed(2),st:state,it:P.it?1:0,f:sv.eq.f,h:sv.eq.h,g:sv.eq.g,nm:myName,bots:null,tm:null,md:mode,hp:Math.round(P.hp||0),dd:P.dead?1:0,gw:(sv.ld[sv.ls]||{}).g,sn:shotN,pt:+pitch.toFixed(2),dl:dealt,eb:elimBy,en:elimN,wv:waveN,dj:djN,rc:roomCode,ts:Date.now(),hit:pendHit,dz:CX===DLX?1:0,dq:CX===DLX?dqPad:-1,du:duel&&duel.opp!=='bot'?duel.opp:0};
   if(state==='play'&&host&&!duel&&mode!=='td'){o.bots=BOTS.map(b=>[+b.p.x.toFixed(2),+b.p.y.toFixed(2),+b.p.z.toFixed(2),b.it?1:0,b.off?1:0]);o.tm=+time.toFixed(1)}
   room.presence(o).catch(()=>{})}}
-function lobbyTick(dt){if(CX===DLX){duelLobbyTick(dt||1/60);return}$('cv').textContent=sv.coins;$('st').textContent=state==='shop'?'Cosmetics Shop: tap an item to buy or equip it':nearPC()?'Tap INTERACT to use the computer':('Lobby: turn around and walk into a portal'+(roomCode?' · Room '+roomCode:''));$('st').className='';$('tm').textContent='';
+function lobbyTick(dt){if(CX===DLX){duelLobbyTick(dt||1/60);return}$('cv').textContent=sv.coins;$('st').textContent=state==='shop'?'Cosmetics Shop: tap an item to buy or equip it':nearPC()?'Tap INTERACT to use the computer':(roomCode?'Room '+roomCode:'');$('st').className='';$('tm').textContent='';
  if(state!=='lobby')return;for(const q of PORTALS)q.t.rotation=tt*.9;for(let i=0;i<FL.length;i++)FL[i].scale.setScalar(1.25+.22*Math.sin(tt*9+i*2.1));if(MT){const a=MT.geometry.attributes.position.array;for(let i=0;i<60;i++){a[i*3+1]+=.004+.002*Math.sin(i);if(a[i*3+1]>7)a[i*3+1]=.2;a[i*3]+=Math.sin(tt*.7+i)*.003}MT.geometry.attributes.position.needsUpdate=true}xmasTick();if(P.p.y>2.5||P.p.z<11.7)return;const dxp=P.p.x-LX;for(const q of PORTALS)if(Math.abs(dxp-q.x)<1.5){q.go();break}}
 function coinTick(dt){for(let ci=0,cn=mode==='rush'?coinsA.length:30;ci<cn;ci++){const c=coinsA[ci];c.rotation.y+=dt*3;c.children[0].position.y=Math.sin(tt*3+c.position.x)*.1;
   if(Math.abs(c.position.x-P.p.x)<1.3&&Math.abs(c.position.z-P.p.z)<1.3&&c.position.y>P.p.y-.4&&c.position.y<P.p.y+2.2){const v=mode==='rush'?2:1;sv.coins+=v;runCoins+=v;saveSv();snd('coin');placeCoin(c)}}
@@ -1361,7 +1361,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=43;
+const BUILD=44;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
