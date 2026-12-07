@@ -525,7 +525,7 @@ function buildRange(){if(rgBuilt)return;rgBuilt=true;const X=x=>RGX+x;
   const gv=mk2([0x6b5a48,0x5a4a3a,0x4a3d30][i]);g.add(gv.g);gv.g.position.set(0,.12,0);gv.g.rotation.y=0;gv.arms[0].rotation.x=-.2;gv.arms[1].rotation.x=-.2;gv.arms[0].rotation.z=.15;gv.arms[1].rotation.z=-.15;
   const body=gv.mat,head={material:{color:{setHex(){}}}};
   label(lab,'#fff',X(x),3.2,z,1.4);RG.add(LBL.pop());
-  RT.push({g,gv,body:{material:gv.mat},head,x0:X(x),z,p:new THREE.Vector3(X(x),0,z),fl:0,ph:i*1.7,hp:100,down:0,lh:0,tilt:0})});
+  RT.push({g,gv,base,body:{material:gv.mat},head,x0:X(x),z,p:new THREE.Vector3(X(x),0,z),fl:0,ph:i*1.7,hp:100,down:0,lh:0,tilt:0})});
  label('GUN RANGE','#ffd23f',X(0),6.5,-59.8,5);RG.add(LBL.pop())}
 function rangeStart(){buildRange();startMatch('pvp');rangeOn=true;lastDuel=false;CX=RGX;time=1e9;pk.forEach(g=>{g.visible=false;g.userData.rt=-99});BOTS.forEach(b=>setBotOff(b,true));
  P.p.set(RGX,0,1);P.v.set(0,0,0);yaw=0;pitch=0;P.hp=100;rgHits=0;rgShots=0;rgBest=0;rgUpd();$('rgb').style.display='block';toast('Gun Range: shoot the targets. Tap MOVE to change target movement',3)}
@@ -533,7 +533,7 @@ function rgUpd(){$('rgb').textContent='MOVE: '+['OFF','SLOW','FAST','CRAZY'][rgM
 function rangeTick(dt){rgGt+=dt;ammo=Math.max(ammo,1);if(ammo<3)ammo=W.a0;if(gren<1){gren=2};P.hp=100;
  const sp=[0,.8,1.7,2.8][rgMove],am=[0,2.5,4,6][rgMove];
  for(const t of RT){const x=t.x0+(sp?Math.sin(rgGt*sp+t.ph)*am*(1+(t.z<-30?.4:0)):0);t.g.position.x=x;t.p.set(x,0,t.z);t.fl=Math.max(0,t.fl-dt);if(t.c0===undefined)t.c0=t.gv.mat.color.getHex();t.gv.mat.color.setHex(t.fl>0||t.down>0?0xff5040:t.c0);t.lh+=dt;if(t.lh>4&&t.hp<100&&!t.down)t.hp=100;
-  if(t.down>0){t.down-=dt;if(t.down<=0){t.hp=100;snd('ui')}}const goal=t.down>.5?-1.5:t.down>0?-1.5*(t.down/.5):(t.fl>0?-.18*t.fl/.25:0);t.tilt+=(goal-t.tilt)*Math.min(1,(t.down>.5?14:8)*dt);t.g.rotation.x=t.tilt}
+  if(t.down>0){t.down-=dt;if(t.down<=0){t.hp=100;snd('ui')}}const goal=t.down>.5?-1.5:t.down>0?-1.5*(t.down/.5):(t.fl>0?-.18*t.fl/.25:0);t.tilt+=(goal-t.tilt)*Math.min(1,(t.down>.5?14:8)*dt);t.g.rotation.x=t.tilt;t.base.visible=!(t.down>.35);if(t.down>0&&t.base.visible===false){t.g.rotation.x=t.tilt}{const bs=t.down>.35?0:t.down>0?1-(t.down/.35):1;t.base.scale.setScalar(Math.max(.01,bs))}}
  const acc=rgShots?Math.round(rgHits/rgShots*100):0;$('st').textContent='Gun Range · Hits '+rgHits+' · Accuracy '+acc+'%'+(rgBest?' · Best hit '+rgBest:'');$('st').className='';$('tm').textContent=''}
 function rangeRay(ox,oy,oz,dx,dy,dz,maxD){let best=maxD,hit=null,head=false;for(const t of RT){if(t.down>0)continue;const x=t.g.position.x,z=t.z,y=.12,th=raySph(ox,oy,oz,dx,dy,dz,x,y+1.7,z,.32),tb=Math.min(raySph(ox,oy,oz,dx,dy,dz,x,y+1.1,z,.55),raySph(ox,oy,oz,dx,dy,dz,x,y+.5,z,.5)),tt=Math.min(th,tb);if(tt<best){best=tt;hit=t;head=th<=tb}}return{t:best,hit,head}}
 function rangeDmg(t,dd,head){if(t.down>0)return;t.fl=.25;t.lh=0;t.hp-=dd;if(t.hp<=0){t.down=4;for(const m of t.g.children.slice())if(BH.includes(m)){m.visible=false;scene.attach(m)}snd('kill');hitMark(1);dmgNum(t,String(Math.round(dd)),2);rgHits++;rgBest=Math.max(rgBest,Math.round(dd));toast(head?'Headshot! Target down':'Target down!',1);return}rgHits++;rgBest=Math.max(rgBest,Math.round(dd));dmgNum(t,String(Math.round(dd)),head?1:0);hitMark(0);snd(head?'head':'hit')}
@@ -1516,7 +1516,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=66;
+const BUILD=67;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
