@@ -1350,7 +1350,7 @@ function flyTick(dt){const has=(sv.eq.s|0)===7&&(state==='lobby'||(state==='play
  if(flyVis!==has){flyVis=has;fb.style.display=has?'flex':'none'}
  const want=(flyHold||keys.KeyR)&&ok&&flyCd<=0&&flyF>0;
  if(want){if(!flyOn){flyOn=true;flyN++;lastNet=1}flyF=Math.max(0,flyF-dt);P.v.y=Math.max(P.v.y,Math.min(P.v.y+40*dt,7));P.grounded=false;if(Math.random()<dt*14)noise(.12,.05,1400);if(flyF<=0){flyCd=FLYCD;flyOn=false;toast('Rocket boots recharging ('+FLYCD+'s)',1.6)}}
- else{flyOn=false;if(flyCd>0){flyCd=Math.max(0,flyCd-dt);if(flyCd<=0){flyF=FLYMAX;toast('Rocket boots ready!',1.2)}}}
+ else{flyOn=false;if(flyCd>0){flyCd=Math.max(0,flyCd-dt);if(flyCd<=0){flyF=FLYMAX;toast('Rocket boots ready!',1.2)}}else if(flyF<FLYMAX)flyF=Math.min(FLYMAX,flyF+dt*FLYMAX/FLYCD)}
  if(has){const cl=flyCd>0?'cd':flyOn?'on':'';if(fb.className!==cl)fb.className=cl;const tx=flyCd>0?Math.ceil(flyCd)+'s':flyF.toFixed(1)+'s';const t2=$('flt');if(t2.textContent!==tx)t2.textContent=tx}
  rocketFx(PV,flyOn)}
 function rocketFx(v,on){if(!v||!v.cg)return;for(const o of v.cg)if(o.userData.flame){o.visible=!!on;if(on){const k=.8+Math.random()*.5;o.scale.set(1.1,k*1.6,1.1)}}}
@@ -1467,7 +1467,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=49;
+const BUILD=50;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
