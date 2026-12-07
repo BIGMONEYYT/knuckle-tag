@@ -1247,7 +1247,7 @@ function raySph(ox,oy,oz,dx,dy,dz,cx,cy,cz,r){const lx=cx-ox,ly=cy-oy,lz=cz-oz,t
 function spawnPt(av){for(let t=0;t<60;t++){const x=(Math.random()-.5)*110,z=(Math.random()-.5)*110;if(boxes.some(q=>Math.abs(x-q.x)<q.hw+1.4&&Math.abs(z-q.z)<q.hd+1.4))continue;if(av&&Math.hypot(x-av.p.x,z-av.p.z)<35)continue;return{x,z}}return{x:0,z:0}}
 const MZV=new THREE.Vector3();function muzzleW(){const g=sv.tp?(stance===2?BPG:PV.gun):PG;if(!g||!g.visible||g.userData.mz===undefined)return null;g.updateMatrixWorld(true);return g.localToWorld(MZV.set(0,.045,g.userData.mz))}
 function fire(){if(state!=='play'||mode!=='pvp'||paused||fcd>0||P.dead)return;if(ammo<=0){fcd=.35;toast('Out of ammo. Find an ammo crate!',1);return}ammo--;shotN++;fcd=W.cd;gunKick=1;snd('shot',W);cam.getWorldDirection(dir);
-  const ox=P.p.x,oy=P.p.y+chS,oz=P.p.z,acc=new Map();if(sv.tp){const c=cam.position,tw=rayWall(c.x,c.y,c.z,dir.x,dir.y,dir.z,80),ax=c.x+dir.x*tw-ox,ay=c.y+dir.y*tw-oy,az=c.z+dir.z*tw-oz,al=Math.hypot(ax,ay,az)||1;dir.set(ax/al,ay/al,az/al)}
+  let ox=P.p.x,oy=P.p.y+chS,oz=P.p.z;const acc=new Map();if(sv.tp){const c=cam.position,k=Math.max(0,(ox-c.x)*dir.x+(oy-c.y)*dir.y+(oz-c.z)*dir.z);ox=c.x+dir.x*k;oy=c.y+dir.y*k;oz=c.z+dir.z*k}
   if(W.rk){const mp=muzzleW();if(mp)mflash(mp.x,mp.y,mp.z);fireRocket(ox,oy,oz,dir.x,dir.y,dir.z,false);P.v.x-=dir.x*2;P.v.z-=dir.z*2;return}
   for(let pi=0;pi<W.pel;pi++){let dx=dir.x+(Math.random()-.5)*2*W.sp,dy=dir.y+(Math.random()-.5)*2*W.sp,dz=dir.z+(Math.random()-.5)*2*W.sp;const nl=Math.hypot(dx,dy,dz);dx/=nl;dy/=nl;dz/=nl;
   let best=rayWall(ox,oy,oz,dx,dy,dz,80),hit=null,head=false,gnd=false;const wn=RWN.slice();{const gt=dy<-1e-4?-oy/dy:Infinity;if(gt<best){best=gt;gnd=true}}
@@ -1518,7 +1518,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=63;
+const BUILD=64;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
