@@ -92,7 +92,7 @@ html.rl body{position:fixed;top:0;left:0;margin:0;width:var(--gw);height:var(--g
 #shop button,#gs button{font-size:14px;padding:8px 12px;border-radius:10px;background:#27443c;color:var(--ink)}
 #shop button.on,#gs button.on{background:var(--sun);color:#2a1a05}
 #tabs,#gtabs{display:flex;gap:8px;margin-bottom:8px}
-#its,#gits{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;padding-bottom:4px}
+#its,#gits{display:flex;flex-wrap:wrap;gap:6px;overflow-y:auto;max-height:34vh;touch-action:pan-y;padding-bottom:4px}#gits .it{padding:6px 10px}
 #its .it,#gits .it{flex:0 0 auto;min-width:92px;display:flex;flex-direction:column;gap:2px}
 #its small,#gits small{font-weight:600;font-size:12px;opacity:.85}
 #mb{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);width:44px;height:44px;padding:0;border-radius:12px;background:#0007;border:2px solid #ffffff55;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;z-index:5}
@@ -1481,7 +1481,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=58;
+const BUILD=59;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
