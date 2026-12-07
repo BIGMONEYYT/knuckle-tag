@@ -976,7 +976,10 @@ $('svl').onclick=()=>{let c=null;try{c=prompt('Paste your save code:')}catch(_){
  try{const o=JSON.parse(decodeURIComponent(escape(atob(c))));if(!o||typeof o!=='object'||typeof o.coins!=='number'||!o.own||!o.eq)throw 0;localStorage.setItem('kt1',JSON.stringify(o));toast('Save loaded! Reloading...',2);setTimeout(()=>location.reload(),900)}catch(_){toast('That save code did not work. Copy the whole code and try again.',4)}};
 $('mb').addEventListener('pointerdown',e=>{e.preventDefault();jx=jy=0;kn.style.transform='';openMenu()});$('mb').onclick=openMenu;
 $('px').addEventListener('pointerdown',()=>{closeMenu();lock()});$('px').onclick=()=>{closeMenu();lock()};
-$('fs').onclick=()=>{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen,bad=()=>toast(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone: tap Share, then Add to Home Screen. Open it from the home screen icon for full screen.':'Full screen is blocked here. Open the link in your browser instead.',6);try{if(f){const r=f.call(el);if(r&&r.catch)r.catch(bad)}else bad()}catch(_){bad()}closeMenu()};
+$('fs').onclick=()=>{const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen,bad=()=>toast(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone: tap Share, then Add to Home Screen. Open it from the home screen icon for full screen.':'Full screen is blocked here. Open the link in your browser instead.',6);const isFs=document.fullscreenElement||document.webkitFullscreenElement;if(isFs){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}return}try{if(f){const r=f.call(el,{navigationUI:'hide'});if(r&&r.then)r.then(fsGo).catch(bad);else setTimeout(fsGo,250)}else bad()}catch(_){bad()}closeMenu()};
+function fsGo(){try{navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock(['Escape']).catch(()=>{})}catch(_){}if(!matchMedia('(pointer:coarse)').matches)setTimeout(lock,60)}
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;$('fs').textContent=on?'Exit full screen':'Full screen';if(!on){try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(_){}}});
+$('c').addEventListener('mousedown',()=>{if(matchMedia('(pointer:coarse)').matches||document.pointerLockElement)return;if((state==='play'||state==='lobby')&&!paused)lock()});
 const RTN=['Off','Left','Right'];function rtTxt(){$('rtb').textContent='Rotate screen: '+RTN[sv.rot|0]}
 $('rtb').onclick=()=>{sv.rot=((sv.rot|0)+1)%3;saveSv();applyRot();rtTxt()};
 $('gqb').onclick=()=>{gq=(gq+1)%GQ.length;sv.gq=gq;saveSv();applyGQ();$('gqb').textContent='Graphics: '+GQ[gq][0]};
@@ -984,7 +987,7 @@ $('sn').onclick=()=>{sv.snd=sv.snd===0?1:0;saveSv();$('sn').textContent='Sound: 
 $('ps').onclick=()=>{$('set').style.display=$('set').style.display==='flex'?'none':'flex'};
 $('c1').onclick=()=>{sv.tp=false;saveSv();setCam()};$('fr').oninput=()=>{sv.fov=+$('fr').value;saveSv();setCam()};$('fd').onclick=()=>{sv.fov=75;saveSv();setCam()};$('c3').onclick=()=>{sv.tp=true;saveSv();setCam()};
 $('pr').addEventListener('pointerdown',()=>{closeMenu();enterLobby();lock()});$('pr').onclick=()=>{closeMenu();enterLobby();lock()};
-addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.repeat&&(state==='play'||state==='lobby')){if(paused){closeMenu();lock()}else openMenu()}});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat&&document.fullscreenElement&&(state==='play'||state==='lobby')){if(paused){closeMenu();lock()}else{openMenu();try{document.exitPointerLock()}catch(_){}}return}if(e.code==='KeyP'&&!e.repeat&&(state==='play'||state==='lobby')){if(paused){closeMenu();lock()}else openMenu()}});
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&(state==='play'||state==='lobby'))openMenu()});
 const P=ent(0xffd23f,true);
 const BOTS=[0x6fd3ff,0xb48cff,0xff9bd0,0x9bff8c].map(c=>ent(c,false));
@@ -1516,7 +1519,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=69;
+const BUILD=70;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
