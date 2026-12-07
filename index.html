@@ -139,7 +139,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="ov">
 <h1><b>KNUCKLE</b></h1>
 <p id="msg">In the lobby, turn around and walk into a portal: Tag, Coin Rush or Only Up, Defense (tower defense), Arena (guns) or the Cosmetics Shop.</p>
-<p>Phone: drag to look, joystick to move, then Sprint, Jump and Tag buttons. Desktop: mouse to look, WASD to move, Shift sprint, Space jump, F tag or fire, G grenade or build, C crouch, Z aim, R rocket boots, L shift lock (third person), P menu.</p>
+<p>Phone: drag to look, joystick to move, then Sprint, Jump and Tag buttons. Desktop: mouse to look, WASD to move, Shift sprint, Space jump, F tag or fire, G grenade or build, C crouch, hold right-click (or Z) aim, R rocket boots, L shift lock (third person), P menu.</p>
 <p>Tip: turn your device sideways. Menu has a Full screen button.</p>
 <div id="nmw"><label for="nmi">Choose your name</label><input id="nmi" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Your name"></div><button id="go">Loading…</button><button id="pa" style="display:none"></button>
 </div>
@@ -1075,7 +1075,7 @@ function swing(k){
   P.v.y=Math.min(P.v.y,13);
 }
 let lastTouch=0;addEventListener('touchstart',()=>{lastTouch=performance.now()},{capture:true,passive:true});addEventListener('pointerdown',e=>{if(e.pointerType==='touch')lastTouch=performance.now()},true);
-addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1500||matchMedia('(pointer:coarse)').matches)return;if(e.button===0){if(mode==='pvp'&&state==='play'){firing=true;tag()}else swing(0)}if(e.button===2)swing(1)});addEventListener('mouseup',()=>{firing=false});
+addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1500||matchMedia('(pointer:coarse)').matches)return;if(e.button===0){if(mode==='pvp'&&state==='play'){firing=true;tag()}else swing(0)}if(e.button===2){if(mode==='pvp'&&state==='play')setAim(true);else swing(1)}});addEventListener('mouseup',e=>{if(e.button===0)firing=false;if(e.button===2&&mode==='pvp')setAim(false)});addEventListener('blur',()=>{firing=false;if(mode==='pvp')setAim(false)});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.repeat)return;if(e.code==='KeyQ')swing(0);if(e.code==='KeyE')swing(1)});
 addEventListener('mousemove',e=>{if(document.pointerLockElement){yaw-=e.movementX*.0025*lkF();pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0025*lkF()))}});
@@ -1518,7 +1518,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=64;
+const BUILD=65;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
