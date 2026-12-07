@@ -513,10 +513,10 @@ function buildRange(){if(rgBuilt)return;rgBuilt=true;const X=x=>RGX+x;
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,70),new THREE.MeshPhongMaterial({map:tex(gc,6,14)}));fl.rotation.x=-Math.PI/2;fl.position.set(X(0),.01,-25);fl.receiveShadow=true;RG.add(fl);
  const wm=new THREE.MeshPhongMaterial({map:tex(gc,1,1),color:0x9aa3ad}),dk=new THREE.MeshPhongMaterial({color:0x3a4250}),wd=new THREE.MeshPhongMaterial({map:bark,color:0xc8925a});
  const bx=(x,y,z,w,h,d,m,nc)=>{const g0=new THREE.BoxGeometry(w,h,d),uv=g0.attributes.uv,dm=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let k=0;k<4;k++){const ix=f*4+k;uv.setXY(ix,uv.getX(ix)*dm[f][0]/3,uv.getY(ix)*dm[f][1]/3)}const o=new THREE.Mesh(g0,m);o.position.set(X(x),y,z);o.castShadow=o.receiveShadow=true;RG.add(o);if(!nc)boxes.push({x:X(x),y,z,hw:w/2,hh:h/2,hd:d/2});return o};
- bx(-15.5,5,-25,1,10,72,wm);bx(15.5,5,-25,1,10,72,wm);bx(0,5,-60.5,32,10,1,wm);bx(0,5,10.5,32,10,1,wm);bx(0,10.2,-25,32,.4,72,dk,1);
+ bx(-15.5,7,-25,1,14,72,wm);bx(15.5,7,-25,1,14,72,wm);bx(0,7,-60.5,32,14,1,wm);bx(0,7,10.5,32,14,1,wm);bx(0,14.2,-25,32,.4,72,dk,1);
  bx(0,.35,-2.2,12,.7,.8,wd);
  for(const [z,c] of [[-10,0x3fd16a],[-25,0xffd23f],[-45,0xff3b3b]]){const ln=new THREE.Mesh(new THREE.PlaneGeometry(29,.25),new THREE.MeshBasicMaterial({color:c}));ln.rotation.x=-Math.PI/2;ln.position.set(X(0),.02,z+1.2);RG.add(ln)}
- for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.6,.1,60),new THREE.MeshBasicMaterial({color:0xfff4d8}));l.position.set(X(-12.5+i*5),9.95,-25);RG.add(l)}
+ for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.6,.1,60),new THREE.MeshBasicMaterial({color:0xfff4d8}));l.position.set(X(-12.5+i*5),13.95,-25);RG.add(l)}
  // targets: grow farther apart
  const tc=mkc(256),tq=tc.getContext('2d');tq.fillStyle='#fff';tq.fillRect(0,0,256,256);for(const [r,c] of [[120,'#e33'],[96,'#fff'],[72,'#e33'],[48,'#fff'],[24,'#e33']]){tq.fillStyle=c;tq.beginPath();tq.arc(128,128,r,0,6.28);tq.fill()}
  const tT=new THREE.CanvasTexture(tc),faceM=new THREE.MeshLambertMaterial({map:tT}),stand=new THREE.MeshPhongMaterial({color:0x2c3440});
@@ -526,18 +526,19 @@ function buildRange(){if(rgBuilt)return;rgBuilt=true;const X=x=>RGX+x;
   const head=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.08,24),new THREE.MeshLambertMaterial({color:0x6b7a8a}));head.rotation.x=Math.PI/2;head.position.y=2.3;g.add(head);
   const hf=new THREE.Mesh(new THREE.CircleGeometry(.2,24),new THREE.MeshLambertMaterial({color:0xffd23f})) ;hf.position.set(0,2.3,.045);g.add(hf);
   label(lab,'#fff',X(x),3.2,z,1.4);RG.add(LBL.pop());
-  RT.push({g,body,head,x0:X(x),z,p:new THREE.Vector3(X(x),0,z),fl:0,ph:i*1.7})});
+  RT.push({g,body,head,x0:X(x),z,p:new THREE.Vector3(X(x),0,z),fl:0,ph:i*1.7,hp:100,down:0,lh:0,tilt:0})});
  label('GUN RANGE','#ffd23f',X(0),6.5,-59.8,5);RG.add(LBL.pop())}
 function rangeStart(){buildRange();startMatch('pvp');rangeOn=true;lastDuel=false;CX=RGX;time=1e9;pk.forEach(g=>{g.visible=false;g.userData.rt=-99});BOTS.forEach(b=>setBotOff(b,true));
  P.p.set(RGX,0,1);P.v.set(0,0,0);yaw=0;pitch=0;P.hp=100;rgHits=0;rgShots=0;rgBest=0;rgUpd();$('rgb').style.display='block';toast('Gun Range: shoot the targets. Tap MOVE to change target movement',3)}
 function rgUpd(){$('rgb').textContent='MOVE: '+['OFF','SLOW','FAST','CRAZY'][rgMove]}
 function rangeTick(dt){rgGt+=dt;ammo=Math.max(ammo,1);if(ammo<3)ammo=W.a0;if(gren<1){gren=2};P.hp=100;
  const sp=[0,.8,1.7,2.8][rgMove],am=[0,2.5,4,6][rgMove];
- for(const t of RT){const x=t.x0+(sp?Math.sin(rgGt*sp+t.ph)*am*(1+(t.z<-30?.4:0)):0);t.g.position.x=x;t.p.set(x,0,t.z);t.fl=Math.max(0,t.fl-dt);const c=t.fl>0?0xff4a3a:0x6b7a8a;t.body.material.color.setHex(c);t.head.material.color.setHex(c);t.g.rotation.x=t.fl>0?-.18*t.fl/.25:0}
+ for(const t of RT){const x=t.x0+(sp?Math.sin(rgGt*sp+t.ph)*am*(1+(t.z<-30?.4:0)):0);t.g.position.x=x;t.p.set(x,0,t.z);t.fl=Math.max(0,t.fl-dt);const c=t.fl>0||t.down>0?0xff4a3a:0x6b7a8a;t.body.material.color.setHex(c);t.head.material.color.setHex(c);t.lh+=dt;if(t.lh>4&&t.hp<100&&!t.down)t.hp=100;
+  if(t.down>0){t.down-=dt;if(t.down<=0){t.hp=100;snd('ui')}}const goal=t.down>.5?-1.5:t.down>0?-1.5*(t.down/.5):(t.fl>0?-.18*t.fl/.25:0);t.tilt+=(goal-t.tilt)*Math.min(1,(t.down>.5?14:8)*dt);t.g.rotation.x=t.tilt}
  const acc=rgShots?Math.round(rgHits/rgShots*100):0;$('st').textContent='Gun Range · Hits '+rgHits+' · Accuracy '+acc+'%'+(rgBest?' · Best hit '+rgBest:'');$('st').className='';$('tm').textContent=''}
-function rangeRay(ox,oy,oz,dx,dy,dz,maxD){let best=maxD,hit=null,head=false;for(const t of RT){const gx=t.g.position.x;if(Math.abs(dz)<1e-4)continue;const tt=(t.z+.05-oz)/dz;if(tt<0||tt>best)continue;const hx=ox+dx*tt-gx,hy=oy+dy*tt;
+function rangeRay(ox,oy,oz,dx,dy,dz,maxD){let best=maxD,hit=null,head=false;for(const t of RT){if(t.down>0)continue;const gx=t.g.position.x;if(Math.abs(dz)<1e-4)continue;const tt=(t.z+.05-oz)/dz;if(tt<0||tt>best)continue;const hx=ox+dx*tt-gx,hy=oy+dy*tt;
   if(Math.abs(hx)<.48&&hy>.9&&hy<2.0){best=tt;hit=t;head=false}else if(Math.hypot(hx,hy-2.3)<.27){best=tt;hit=t;head=true}}return{t:best,hit,head}}
-function rangeDmg(t,dd,head){t.fl=.25;rgHits++;rgBest=Math.max(rgBest,Math.round(dd));dmgNum(t,String(Math.round(dd)),head?1:0);hitMark(0);snd(head?'head':'hit')}
+function rangeDmg(t,dd,head){if(t.down>0)return;t.fl=.25;t.lh=0;t.hp-=dd;if(t.hp<=0){t.down=4;snd('kill');hitMark(1);dmgNum(t,String(Math.round(dd)),2);rgHits++;rgBest=Math.max(rgBest,Math.round(dd));toast(head?'Headshot! Target down':'Target down!',1);return}rgHits++;rgBest=Math.max(rgBest,Math.round(dd));dmgNum(t,String(Math.round(dd)),head?1:0);hitMark(0);snd(head?'head':'hit')}
 // ---- ONLY UP: parkour climb (UPX) ----
 const UPX=1500,UG=new THREE.Group();UG.visible=false;scene.add(UG);const UPL=[];let upLvl=0,upGot=0,upT=0,upFin=false,upBest=0,upBuilt=false;
 function buildUp(){if(upBuilt)return;upBuilt=true;let us=7;const ur=()=>(us=us*16807%2147483647)/2147483647,X=x=>UPX+x;
@@ -1516,7 +1517,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=61;
+const BUILD=62;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
