@@ -1346,7 +1346,7 @@ let djCd=0,djUsed=false,djN=0;const DJR=[];for(let i=0;i<3;i++){const m=new THRE
 function djFx(x,y,z){const r=DJR.find(q=>q.t<=0)||DJR[0];r.t=.4;r.m.visible=true;r.m.position.set(x,y+.05,z);r.m.scale.setScalar(.6)}
 function botDJ(b,dt){b.djc=Math.max(0,(b.djc||0)-dt);if(b.grounded)b.dju=false;else if(b.hit&&!b.dju&&b.djc<=0&&b.v.y<1.5&&b.stun<=0){b.dju=true;b.djc=2;b.v.y=Math.max(b.v.y,0)+8.5;djFx(b.p.x,b.p.y,b.p.z);if(Math.hypot(b.p.x-P.p.x,b.p.z-P.p.z)<14)snd('djump')}}
 let flyHold=false,flyF=3,flyCd=0,flyOn=false,flyVis=null,flyN=0;const FLYMAX=3,FLYCD=3;
-function flyTick(dt){const has=(sv.eq.s|0)===7&&(state==='play'||state==='lobby')&&!paused,ok=has&&mode!=='up'&&!P.dead;const fb=$('fly');
+function flyTick(dt){const has=(sv.eq.s|0)===7&&(state==='lobby'||(state==='play'&&mode!=='up'))&&!paused,ok=has&&!P.dead;const fb=$('fly');
  if(flyVis!==has){flyVis=has;fb.style.display=has?'flex':'none'}
  const want=(flyHold||keys.KeyR)&&ok&&flyCd<=0&&flyF>0;
  if(want){if(!flyOn){flyOn=true;flyN++;lastNet=1}flyF=Math.max(0,flyF-dt);P.v.y=Math.max(P.v.y,Math.min(P.v.y+40*dt,7));P.grounded=false;if(Math.random()<dt*14)noise(.12,.05,1400);if(flyF<=0){flyCd=FLYCD;flyOn=false;toast('Rocket boots recharging ('+FLYCD+'s)',1.6)}}
@@ -1467,7 +1467,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=48;
+const BUILD=49;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
