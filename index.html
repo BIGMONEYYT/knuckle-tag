@@ -585,7 +585,7 @@ function label(t,col,x,y,z,w){const g=new THREE.Group(),h=w/3.2,c=document.creat
  for(const [bw,bh,bx,by] of [[w+.08,.07,0,h/2],[w+.08,.07,0,-h/2],[.07,h,-w/2,0],[.07,h,w/2,0]]){const e=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,.18),SGG);e.position.set(bx,by,0);g.add(e)}
  for(const k of[-1,1]){const ch=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.4,6),SGG);ch.position.set(k*w*.38,h/2+.7,0);g.add(ch)}
  g.position.set(x,y,z);if(z>0)g.rotation.y=Math.PI;scene.add(g);LBL.push(g)}
-const PORTALS=[],FL=[];let pcCv=null,pcTx=null,mainRoom=null,roomCode='',MT=null,statCv=null,statTx=null,XL=null,STR=null,SNW=null;
+const PORTALS=[],FL=[];let CCU=1,pcCv=null,pcTx=null,mainRoom=null,roomCode='',MT=null,statCv=null,statTx=null,XL=null,STR=null,SNW=null;
 function xmasTick(){if(XL)XL.material.opacity=.7+.3*Math.sin(tt*3.1);if(STR)STR.rotation.y=tt*.8;if(SNW){const a=SNW.geometry.attributes.position.array;for(let i=0;i<180;i++){a[i*3+1]-=.014+.005*(i%5);if(a[i*3+1]<0){a[i*3+1]=7.6;a[i*3]=LX+(Math.random()-.5)*25}a[i*3]+=Math.sin(tt*.8+i)*.004}SNW.geometry.attributes.position.needsUpdate=true}}
 function updStats(){if(!statCv)return;const q=statCv.getContext('2d');q.fillStyle='#14302b';q.fillRect(0,0,256,128);q.strokeStyle='#e0b030';q.lineWidth=4;q.strokeRect(3,3,250,122);q.fillStyle='#e0b030';q.font='bold 26px Impact,Arial Black,sans-serif';q.textAlign='center';q.fillText('YOUR STATS',128,36);q.fillStyle='#f3ecd9';q.font='bold 22px system-ui,sans-serif';q.fillText('Coins: '+sv.coins,128,72);q.fillText('Best Rush: '+(sv.best||0),128,104);statTx.needsUpdate=true}
 {const tc=mkc(128),q2=tc.getContext('2d');q2.fillStyle='#1d3430';q2.fillRect(0,0,128,128);
@@ -812,7 +812,7 @@ function snapAt(r){const B=r.buf;if(!B||!B.length)return null;const rt=Date.now(
  const b=B[B.length-1];return{x:b.x,y:b.y,z:b.z,yw:b.yw,pt:b.pt,vx:0,vz:0}}
 function netTick(dt){
  if(!room)return;
- const ps=room.peers(),live=new Set();let hostP=null;
+ const ps=room.peers(),live=new Set();let hostP=null;{let n=0;for(const p of ps)if(p.isMe||(p.presence&&p.presence.st))n++;n=Math.max(1,n);if(n!==CCU){CCU=n;drawPCScreen()}}
   const sameRc=p=>((p.presence&&p.presence.rc)||'')===roomCode;
   const act5=ps.filter(p=>(p.isMe&&p.sameTab)||(!p.isMe&&p.presence&&p.presence.x!==undefined&&sameRc(p))).map(p=>String(p.peer)).sort(),ok5=new Set(act5.slice(0,5)),full=myPeer!==null&&!ok5.has(String(myPeer));
   if(full&&!lobFull){lobFull=true;toast('Lobby is full (5 players max). You are playing solo.',4)}else if(!full)lobFull=false;
@@ -846,7 +846,7 @@ function netTick(dt){
   const o={x:+P.p.x.toFixed(2),y:+P.p.y.toFixed(2),z:+P.p.z.toFixed(2),yaw:+yaw.toFixed(2),st:state,it:P.it?1:0,f:sv.eq.f,h:sv.eq.h,g:sv.eq.g,nm:myName,bots:null,tm:null,md:mode,hp:Math.round(P.hp||0),dd:P.dead?1:0,gw:(sv.ld[sv.ls]||{}).g,sn:shotN,pt:+pitch.toFixed(2),dl:dealt,eb:elimBy,en:elimN,wv:waveN,dj:djN,rc:roomCode,ts:Date.now(),hit:pendHit,dz:CX===DLX?1:0,dq:CX===DLX?dqPad:-1,du:duel&&duel.opp!=='bot'?duel.opp:0};
   if(state==='play'&&host&&!duel&&mode!=='td'){o.bots=BOTS.map(b=>[+b.p.x.toFixed(2),+b.p.y.toFixed(2),+b.p.z.toFixed(2),b.it?1:0,b.off?1:0]);o.tm=+time.toFixed(1)}
   room.presence(o).catch(()=>{})}}
-function lobbyTick(dt){if(CX===DLX){duelLobbyTick(dt||1/60);return}$('cv').textContent=sv.coins;$('st').textContent=state==='shop'?'Cosmetics Shop: tap an item to buy or equip it':nearPC()?'Tap INTERACT to use the computer':('Lobby: turn around and walk into a portal'+(roomCode?' · Room '+roomCode:'')+(rem.size?' · '+(rem.size+1)+' players':''));$('st').className='';$('tm').textContent='';
+function lobbyTick(dt){if(CX===DLX){duelLobbyTick(dt||1/60);return}$('cv').textContent=sv.coins;$('st').textContent=state==='shop'?'Cosmetics Shop: tap an item to buy or equip it':nearPC()?'Tap INTERACT to use the computer':('Lobby: turn around and walk into a portal'+(roomCode?' · Room '+roomCode:''));$('st').className='';$('tm').textContent='';
  if(state!=='lobby')return;for(const q of PORTALS)q.t.rotation=tt*.9;for(let i=0;i<FL.length;i++)FL[i].scale.setScalar(1.25+.22*Math.sin(tt*9+i*2.1));if(MT){const a=MT.geometry.attributes.position.array;for(let i=0;i<60;i++){a[i*3+1]+=.004+.002*Math.sin(i);if(a[i*3+1]>7)a[i*3+1]=.2;a[i*3]+=Math.sin(tt*.7+i)*.003}MT.geometry.attributes.position.needsUpdate=true}xmasTick();if(P.p.y>2.5||P.p.z<11.7)return;const dxp=P.p.x-LX;for(const q of PORTALS)if(Math.abs(dxp-q.x)<1.5){q.go();break}}
 function coinTick(dt){for(let ci=0,cn=mode==='rush'?coinsA.length:30;ci<cn;ci++){const c=coinsA[ci];c.rotation.y+=dt*3;c.children[0].position.y=Math.sin(tt*3+c.position.x)*.1;
   if(Math.abs(c.position.x-P.p.x)<1.3&&Math.abs(c.position.z-P.p.z)<1.3&&c.position.y>P.p.y-.4&&c.position.y<P.p.y+2.2){const v=mode==='rush'?2:1;sv.coins+=v;runCoins+=v;saveSv();snd('coin');placeCoin(c)}}
@@ -992,7 +992,7 @@ function leaveCode(){roomCode='';resetRemotes();drawPCScreen();pcMsg('Back in th
 function resetRemotes(){for(const [k,r] of rem){scene.remove(r.e.vis.g);const i=ents.indexOf(r.e);if(i>=0)ents.splice(i,1)}rem.clear()}
 $('pcj').onclick=joinCode;$('pcp').onclick=leaveCode;$('pcx').onclick=closePC;
 $('pci').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode();else if(e.key==='Escape')closePC()});
-function drawPCScreen(){if(!pcCv)return;const g=pcCv.getContext('2d');g.fillStyle='#07131a';g.fillRect(0,0,256,160);g.strokeStyle='#6fd3ff';g.lineWidth=4;g.strokeRect(4,4,248,152);g.fillStyle='#6fd3ff';g.font='bold 20px monospace';g.textAlign='center';g.fillText('ROOM CODE',128,48);g.fillStyle='#fff';g.font='bold 34px monospace';g.fillText(roomCode||'PUBLIC',128,100);g.fillStyle='#8fe3a0';g.font='14px monospace';g.fillText(roomCode?'private room':'press INTERACT',128,136);pcTx.needsUpdate=true}
+function drawPCScreen(){if(!pcCv)return;const g=pcCv.getContext('2d');g.fillStyle='#07131a';g.fillRect(0,0,256,160);g.strokeStyle='#6fd3ff';g.lineWidth=4;g.strokeRect(4,4,248,152);g.textAlign='left';g.font='bold 15px monospace';g.fillStyle='#7dff9a';g.beginPath();g.arc(20,22,5,0,6.28);g.fill();g.fillText('CCU: '+CCU,30,27);g.fillStyle='#6fd3ff';g.font='bold 20px monospace';g.textAlign='center';g.fillText('ROOM CODE',128,58);g.fillStyle='#fff';g.font='bold 34px monospace';g.fillText(roomCode||'PUBLIC',128,104);g.fillStyle='#8fe3a0';g.font='14px monospace';g.fillText(roomCode?'private room':'press INTERACT',128,136);pcTx.needsUpdate=true}
 
 // ================= TOWER DEFENSE =================
 const TD={on:false,en:[],tw:[],base:null,bx:0,bz:0,hp:100,scrap:0,wave:0,state:'build',t:0,toSpawn:[],spT:0,kills:0,pcd:0,sp:[]};
@@ -1361,7 +1361,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=42;
+const BUILD=43;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
