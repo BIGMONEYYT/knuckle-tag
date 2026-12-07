@@ -850,7 +850,7 @@ function updStats(){if(!statCv)return;const q=statCv.getContext('2d');q.fillStyl
     const d2=M(new THREE.OctahedronGeometry(.07,0),crys,Math.cos(a+Math.PI/n)*R,y-.62,Math.sin(a+Math.PI/n)*R);d2.scale.y=1.8;CRY.push(d2)}};
   tier(3,top-1.3,14,.5);tier(1.9,top-.55,10,.45);tier(1,top+.1,6,.4);
   for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const s=M(new THREE.CylinderGeometry(.03,.03,1.5,5),dark,Math.cos(a)*1.55,top-.6,Math.sin(a)*1.55);s.rotation.z=Math.cos(a)*-.9;s.rotation.x=Math.sin(a)*.9}
-  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glT,color:0xffcf80,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));glow.scale.set(9,6,1);glow.position.set(0,top-1,0);g.add(glow);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glT,color:0xffcf80,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));glow.scale.set(7,4.6,1);glow.position.set(0,top-1,0);g.add(glow);
   const L=new THREE.PointLight(0xffd59a,1.5,34,1.2);L.position.set(0,top-1.6,0);g.add(L);
   // wall switch
   const sw=new THREE.Group();sw.position.set(LX+12.93,1.55,3.2);scene.add(sw);
@@ -1224,7 +1224,7 @@ function chdTick(dt){const C=CHD;if(!C)return;C.k+=((C.on?1:0)-C.k)*Math.min(1,d
  const bx=C.piv.position.x+Math.sin(C.az)*3.8,bz=Math.sin(-C.ax)*3.8;const hx=P.p.x-bx,hz=P.p.z-bz,hy=P.p.y+1.4-(12-4.3),hd=Math.hypot(hx,hz);
  if(hd<3.3&&Math.abs(hy)<1.9){const pv=P.v;C.vz+=(-(hx/(hd||1))*.6+(pv?pv.x*.06:0))*dt*6;C.vx+=((hz/(hd||1))*.6-(pv?pv.z*.06:0))*dt*6;if(pv&&pv.y>0&&hy<0)pv.y*=.6}
  C.vx+=(-9.8/3.8*Math.sin(C.ax))*dt;C.vz+=(-9.8/3.8*Math.sin(C.az))*dt;C.vx*=1-dt*.35;C.vz*=1-dt*.35;C.ax+=C.vx*dt;C.az+=C.vz*dt;C.ax=Math.max(-.6,Math.min(.6,C.ax));C.az=Math.max(-.6,Math.min(.6,C.az));C.piv.rotation.set(C.ax,0,C.az);
- C.L.intensity=1.5*C.k*fl;C.glow.material.opacity=.5*C.k*fl;for(let i=0;i<C.FLM.length;i++){const f=C.FLM[i];f.visible=C.k>.05;f.scale.set(.28*(.85+.15*Math.sin(tt*11+i*1.7)),.42*C.k*(.85+.2*Math.sin(tt*14+i*2.3)),1)}
+ C.L.intensity=1.05*C.k*fl;C.glow.material.opacity=.3*C.k*fl;for(let i=0;i<C.FLM.length;i++){const f=C.FLM[i];f.visible=C.k>.05;f.scale.set(.28*(.85+.15*Math.sin(tt*11+i*1.7)),.42*C.k*(.85+.2*Math.sin(tt*14+i*2.3)),1)}
  for(let i=0;i<C.CRY.length;i++)C.CRY[i].rotation.y=tt*.6+i}
 function nearPC(){return state==='lobby'&&Math.hypot(P.p.x-(LX-11.3),P.p.z+2.2)<2.8&&P.p.y<1.6}
 let waveT=0,waveN=0,thrT=0,thrN=0;function tag(){if(state==='lobby'){if(nearPC())openPC();else if(nearSW())chdSet(CHD&&!CHD.on);else if(CX===LX&&waveT<=0){waveT=1.6;waveN++;lastNet=1;snd('ui')}return}if(state!=='play')return;if(mode==='td'){tdPunch();return}if(mode==='pvp'){if(P.wall&&!P.grounded&&!grip&&gcd<=0){lunge=.2;swing(last===0?1:0)}else fire();return}if(grip||gcd>0)return;lunge=.35;swing(last===0?1:0)}
@@ -1558,7 +1558,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- auto update: checks version.json and reloads into the newest build ----
-const BUILD=71;
+const BUILD=72;
 let updOn=false,updT=null;
 function showUpd(t1,t2){const o=$('upd');$('ut1').textContent=t1;$('ut2').textContent=t2;o.style.display='flex';if(updOn)return;updOn=true;
  try{paused=true;firing=false;document.exitPointerLock&&document.exitPointerLock();$('pm').style.display='none'}catch(_){}
