@@ -145,7 +145,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="hud"><div id="st"></div><div id="tm"></div></div>
 <div id="cn"><span class="ci"></span><b id="cv">0</b></div>
 <button id="mb" aria-label="Menu"><i></i><i></i><i></i></button><div id="slb">SHIFT LOCK: OFF</div><div id="rgb">MOVE: OFF</div><div id="upd"><div class="uspin"></div><h2 id="ut1">Game is being updated</h2><p id="ut2">Come back soon!</p></div><div id="nvb"><div><b>New version available!</b><span>Close the app or link and open it again to get the update.</span></div><button id="nvr">Update now</button><button id="nvx" aria-label="Close">✕</button></div>
-<div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div></div><button id="rtb">Rotate screen: Off</button><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="svc">Copy save code</button><button id="svl">Load save code</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
+<div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div></div><button id="rtb">Rotate screen: Off</button><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="jsb">Jump sound: Voice</button><button id="svc">Copy save code</button><button id="svl">Load save code</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
 <div id="shop"><div id="sh"><b>Cosmetics shop</b><span id="sm"></span><span><span class="ci"></span> <b id="sc">0</b></span><button id="bk">Back</button></div><div id="tabs"></div><div id="its"></div></div>
 <div id="cmn"><b>COIN RUSH</b><button id="cm1">Play Coin Rush</button><button id="cm2">Only Up (parkour climb)</button><button id="cm3">Back</button></div><div id="amn"><b>KNUCKLE ROYALE</b><button id="am0">Play Knuckle Royale</button><button id="am9">Duos</button><button id="am1">Play Arena</button><button id="am4">Duels</button><button id="am6" style="display:none">1v1</button><button id="am7" style="display:none">2v2</button><button id="am8" style="display:none">Back</button><button id="am5">Gun Range</button><button id="am2">Gun Shop</button><button id="am3">Back</button></div>
 <div id="gs"><div id="gh"><b>Gun shop</b><span id="gm"></span><span><span class="ci"></span> <b id="gcc">0</b></span><button id="gb">Back</button></div><div id="gtabs"></div><div id="gits"></div></div>
@@ -410,8 +410,8 @@ function snd(k,w){try{switch(k){
  case'boom':noise(.6,.7,1800);tone(90,25,.5,'sine',.5);break;
  case'throw':noise(.12,.15,1500);break;
  case'coin':tone(1100,1700,.08,'sine',.16);tone(1700,2300,.08,'sine',.1,.06);break;
- case'jump':if(!sfxPlay('jump1',.9))barkS(.5);break;
- case'djump':if(!sfxPlay('jump2',.9)){fart(.55);noise(.15,.06,900)}break;
+ case'jump':if((sv.js|0)===2)break;if((sv.js|0)===1){tone(260,520,.1,'sine',.1);break}if(!sfxPlay('jump1',.9))barkS(.5);break;
+ case'djump':if((sv.js|0)===2)break;if((sv.js|0)===1){noise(.22,.18,900);tone(380,980,.16,'triangle',.11);break}if(!sfxPlay('jump2',.9)){fart(.55);noise(.15,.06,900)}break;
  case'swing':noise(.12,.18,1200);break;
  case'hurt':tone(160,60,.15,'sawtooth',.25);noise(.1,.2,900);break;
  case'tag':tone(300,120,.18,'square',.25);tone(600,900,.1,'triangle',.15,.1);break;
@@ -1592,6 +1592,7 @@ $('c').addEventListener('mousedown',()=>{if(matchMedia('(pointer:coarse)').match
 const RTN=['Off','Left','Right'];function rtTxt(){$('rtb').textContent='Rotate screen: '+RTN[sv.rot|0]}
 $('rtb').onclick=()=>{sv.rot=((sv.rot|0)+1)%3;saveSv();applyRot();rtTxt()};
 $('gqb').onclick=()=>{gq=(gq+1)%GQ.length;sv.gq=gq;saveSv();applyGQ();$('gqb').textContent='Graphics: '+GQ[gq][0]};
+const JSN=['Voice','Original','Off'],jsUI=()=>{$('jsb').textContent='Jump sound: '+JSN[sv.js|0]};jsUI();$('jsb').onclick=()=>{sv.js=((sv.js|0)+1)%3;saveSv();jsUI();snd('jump')};
 $('sn').onclick=()=>{sv.snd=sv.snd===0?1:0;saveSv();$('sn').textContent='Sound: '+(sv.snd===0?'Off':'On')};
 $('ps').onclick=()=>{$('set').style.display=$('set').style.display==='flex'?'none':'flex'};
 $('c1').onclick=()=>{sv.tp=false;saveSv();setCam()};$('fr').oninput=()=>{sv.fov=+$('fr').value;saveSv();setCam()};$('fd').onclick=()=>{sv.fov=75;saveSv();setCam()};$('c3').onclick=()=>{sv.tp=true;saveSv();setCam()};
@@ -2144,7 +2145,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=86;
+const BUILD=87;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
