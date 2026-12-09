@@ -2145,7 +2145,7 @@ function pvpTick(dt){
   gTick(dt);pickTick(dt);fxTick(dt);mfTick(dt);drawCompass(dt);
   const hpp=Math.max(0,Math.ceil(P.hp));$('hpb').style.width=hpp+'%';$('hpb').style.background=hpp<35?'#ff3b2f':hpp<65?'#ffb02f':'#3fd16a';$('hpt').textContent=hpp;
   $('am').textContent=ammo+' / '+MAXA;$('am').className=ammo<=5?'low':'';$('gc').textContent=gren+' / '+MAXG;
-  $('cv').textContent=sv.coins;$('st').textContent=P.dead?'Eliminated. Respawning...':'Kills '+kills+'/10   Bots '+botKills+'/10';$('st').className='';$('tm').textContent=Math.max(0,Math.ceil(time));
+  if(!BR.on){$('cv').textContent=sv.coins;$('st').textContent=P.dead?'Eliminated. Respawning...':'Kills '+kills+'/10   Bots '+botKills+'/10';$('st').className='';$('tm').textContent=Math.max(0,Math.ceil(time))}
   if(rangeOn){rangeTick(dt);return}if(duel){duelTick(dt);return}if(BR.on){brTick(dt);return}
   let fin=null;if(kills>=10)fin='win';else if(botKills>=10)fin='lose';else if(time<=0)fin=kills>botKills?'win':kills<botKills?'lose':'draw';
   if(fin){const pay=kills*2+(fin==='win'?20:0);sv.coins+=(fin==='win'?20:0);saveSv();end(0,(fin==='win'?'You win! ':fin==='lose'?'You lost. ':'Draw. ')+kills+' kills, bots got '+botKills+'. +'+pay+' coins.')}}
@@ -2182,7 +2182,7 @@ function rocketFx(v,on){if(!v||!v.cg)return;for(const o of v.cg)if(o.userData.fl
 let cvL=-1;function djTick(dt){flyTick(dt);djCd=Math.max(0,djCd-dt);if(P.grounded)djUsed=false;for(const r of DJR){if(r.t<=0)continue;r.t-=dt;const k=1-r.t/.4;r.m.scale.setScalar(.6+k*1.8);r.m.material.opacity=.8*(1-k);if(r.t<=0)r.m.visible=false}
  const jb=$('jp');const cd=djCd>0;if(jb.dataset.cd!==String(cd)){jb.dataset.cd=String(cd);jb.style.opacity=cd?.55:1}}
 function jump(){if(state!=='play'&&state!=='lobby')return;if(P.kn&&BR.on)return;if(slT>0)slT=0;if(state==='play'&&brJump())return;if(!P.grounded&&P.wall&&P.wn&&!stance){if(gripS<=0)return;snd('jump');{cam.getWorldDirection(dir);const sd=dir.z*P.wn[0]-dir.x*P.wn[1];cH=sd>.25?1:sd<-.25?0:cH^1}cpT=CPD;P.v.y=Math.max(P.v.y,7.2);const ht=P.v.x*P.wn[0]+P.v.z*P.wn[1];if(ht>0){P.v.x-=P.wn[0]*ht;P.v.z-=P.wn[1]*ht}P.v.x-=P.wn[0]*1.2;P.v.z-=P.wn[1]*1.2;gripS=100;P.mt=0;return}if(stance&&state==='play'){setStance(0);return}if((state==='play'||state==='lobby')&&(P.grounded||P.wall)){snd('jump')}if((state==='play'||state==='lobby')&&(P.grounded||P.wall)){P.v.y=P.grounded?9:7;return}if(!P.grounded&&!djUsed&&djCd<=0&&!P.dead&&!grip&&!P.clg){djUsed=true;djCd=2;djN++;lastNet=1;P.v.y=Math.max(P.v.y,0)+8.5;snd('djump');djFx(P.p.x,P.p.y,P.p.z)}}
-let aiming=false,fvS=75;const lkF=()=>(aiming&&state==='play'&&mode==='pvp'?Math.max(.3,W.az/75):1)*sensV();function sensDef(){return matchMedia('(pointer:coarse)').matches?1:2}function sensV(){const v=+sv.sens;return v>0?v:sensDef()}
+let aiming=false,fvS=75;const lkF=()=>(aiming&&state==='play'&&mode==='pvp'?(typeof scpV!=='undefined'&&scpV?Math.min(.9,Math.max(.3,W.az/75)*2):Math.max(.3,W.az/75)):1)*sensV();function sensDef(){return matchMedia('(pointer:coarse)').matches?1:2}function sensV(){const v=+sv.sens;return v>0?v:sensDef()}
 let scpV=false;function scpOn(v){if(v===scpV)return;scpV=v;$('scp').style.display=v?'block':'none';$('xh').style.visibility=v?'hidden':''}
 function setAim(v){aiming=v&&state==='play'&&mode==='pvp'&&!P.dead&&!P.kn&&brGunHeld();$('aim').className=aiming?'on':''}
 $('aim').addEventListener('pointerdown',e=>{e.preventDefault();setAim(!aiming)});
@@ -2378,7 +2378,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=100;
+const BUILD=101;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
