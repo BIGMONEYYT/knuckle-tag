@@ -101,7 +101,7 @@ html.rl body{position:fixed;top:0;left:0;margin:0;width:var(--gw);height:var(--g
 #mb{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);width:44px;height:44px;padding:0;border-radius:12px;background:#0007;border:2px solid #ffffff55;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;z-index:5}
 #mb i{display:block;width:22px;height:3px;background:var(--ink);border-radius:2px}
 #pm{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;background:#000a;z-index:6}
-#pc{display:flex;flex-direction:column;gap:min(12px,1.8vh);width:min(300px,84vw);margin:auto 0;padding:min(14px,2vh) 0}
+#pm{scrollbar-width:none}#pm::-webkit-scrollbar{display:none}#pmsb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:max(calc(env(safe-area-inset-left,0px) + 6px),calc(50% - min(300px,84vw)/2 - 30px));width:16px;border-radius:8px;background:#ffffff2e;border:1px solid #ffffff55;z-index:7;touch-action:none;cursor:pointer}#pmth{position:absolute;left:2px;right:2px;top:0;min-height:36px;border-radius:6px;background:#ffd23f;box-shadow:0 0 0 1px #0006,0 2px 6px #0008;cursor:grab;touch-action:none}#pmth.dg{cursor:grabbing;background:#ffe27a}#pc{display:flex;flex-direction:column;gap:min(12px,1.8vh);width:min(300px,84vw);margin:auto 0;padding:min(14px,2vh) 0}
 #pc button{width:100%;font-size:18px;padding:min(14px,2vh);background:#27443c;color:var(--ink)}
 #pc button.on{background:var(--sun);color:#2a1a05}
 #set{display:none;flex-direction:column;gap:8px;background:#10241f;padding:12px;border-radius:12px}
@@ -148,7 +148,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="hud"><div id="st"></div><div id="tm"></div></div>
 <div id="cn"><span class="ci"></span><b id="cv">0</b></div>
 <button id="mb" aria-label="Menu"><i></i><i></i><i></i></button><div id="slb">SHIFT LOCK: OFF</div><div id="rgb">MOVE: OFF</div><div id="upd"><div class="uspin"></div><h2 id="ut1">Game is being updated</h2><p id="ut2">Come back soon!</p></div><div id="nvb"><div><b>New version available!</b><span>Close the app or link and open it again to get the update.</span></div><button id="nvr">Update now</button><button id="nvx" aria-label="Close">✕</button></div>
-<div id="pm"><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div><div id="sw"><div class="fr"><b>Sensitivity</b><span id="sl"></span></div><input id="sr" type="range" min="0.3" max="6" step="0.1"><button id="sd">Default sensitivity</button></div></div><button id="rtb">Rotate screen: Off</button><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="jsb">Jump sound: Voice</button><button id="svc">Copy save code</button><button id="svl">Load save code</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
+<div id="pm"><div id="pmsb"><div id="pmth"></div></div><div id="pc"><button id="fs">Full screen</button><button id="ps">Settings</button><div id="set"><div>Camera</div><div class="row"><button id="c1">First person</button><button id="c3">Third person</button></div><div id="fw"><div class="fr"><b>FOV</b><span id="fl"></span></div><input id="fr" type="range" min="20" max="100" step="1"><button id="fd">Default FOV</button></div><div id="sw"><div class="fr"><b>Sensitivity</b><span id="sl"></span></div><input id="sr" type="range" min="0.3" max="6" step="0.1"><button id="sd">Default sensitivity</button></div></div><button id="rtb">Rotate screen: Off</button><button id="gqb">Graphics: High</button><button id="sn">Sound: On</button><button id="jsb">Jump sound: Voice</button><button id="svc">Copy save code</button><button id="svl">Load save code</button><button id="pr">Return to lobby</button><button id="px">Resume</button></div></div>
 <div id="shop"><div id="sh"><b>Cosmetics shop</b><span id="sm"></span><span><span class="ci"></span> <b id="sc">0</b></span><button id="bk">Back</button></div><div id="tabs"></div><div id="its"></div></div>
 <div id="cmn"><b>COIN RUSH</b><button id="cm1">Play Coin Rush</button><button id="cm2">Only Up (parkour climb)</button><button id="cm3">Back</button></div><div id="amn"><b>KNUCKLE ROYALE</b><button id="am0">Play Knuckle Royale</button><button id="am9">Duos</button><button id="am1">Play Arena</button><button id="am4">Duels</button><button id="am6" style="display:none">1v1</button><button id="am7" style="display:none">2v2</button><button id="am8" style="display:none">Back</button><button id="am5">Gun Range</button><button id="am2">Gun Shop</button><button id="am3">Back</button></div>
 <div id="gs"><div id="gh"><b>Gun shop</b><span id="gm"></span><span><span class="ci"></span> <b id="gcc">0</b></span><button id="gb">Back</button></div><div id="gtabs"></div><div id="gits"></div></div>
@@ -1718,6 +1718,16 @@ $('fs').onclick=()=>{window.__fsT=performance.now();if(!matchMedia('(pointer:coa
 function fsGo(){window.__fsT=performance.now();try{navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock(['Escape']).catch(()=>{})}catch(_){}if(!matchMedia('(pointer:coarse)').matches)setTimeout(lock,60)}
 document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;$('fs').textContent=on?'Exit full screen':'Full screen';if(!on){try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(_){}}});
 $('c').addEventListener('mousedown',()=>{if(matchMedia('(pointer:coarse)').matches||document.pointerLockElement)return;if((state==='play'||state==='lobby')&&!paused)lock()});
+
+{const pm=$('pm'),tr=$('pmsb'),th=$('pmth');let dg=null;
+ const upd=()=>{const ch=pm.clientHeight,sh=pm.scrollHeight,th0=tr.clientHeight,h=Math.max(36,th0*Math.min(1,ch/Math.max(1,sh))),mx=Math.max(0,sh-ch);th.style.height=h+'px';th.style.top=(mx?(pm.scrollTop/mx)*(th0-h):0)+'px'};
+ pm.addEventListener('scroll',upd);addEventListener('resize',upd);try{new ResizeObserver(upd).observe($('pc'))}catch(_){}
+ new MutationObserver(()=>{if(pm.style.display!=='none')requestAnimationFrame(upd)}).observe(pm,{attributes:true,attributeFilter:['style']});
+ th.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dg={y:e.clientY,s:pm.scrollTop};th.classList.add('dg');try{th.setPointerCapture(e.pointerId)}catch(_){}});
+ th.addEventListener('pointermove',e=>{if(!dg)return;const ch=pm.clientHeight,sh=pm.scrollHeight,h=th.offsetHeight,room=Math.max(1,tr.clientHeight-h);pm.scrollTop=dg.s+(e.clientY-dg.y)*(sh-ch)/room});
+ const end=()=>{dg=null;th.classList.remove('dg')};th.addEventListener('pointerup',end);th.addEventListener('pointercancel',end);
+ tr.addEventListener('pointerdown',e=>{if(e.target!==tr)return;e.preventDefault();const r=tr.getBoundingClientRect(),h=th.offsetHeight,k=Math.max(0,Math.min(1,(e.clientY-r.top-h/2)/Math.max(1,r.height-h)));pm.scrollTop=k*(pm.scrollHeight-pm.clientHeight);dg={y:e.clientY,s:pm.scrollTop};th.classList.add('dg');try{th.setPointerCapture(e.pointerId)}catch(_){}});
+ upd()}
 const RTN=['Off','Left','Right'];function rtTxt(){$('rtb').textContent='Rotate screen: '+RTN[sv.rot|0]}
 $('rtb').onclick=()=>{sv.rot=((sv.rot|0)+1)%3;saveSv();applyRot();rtTxt()};
 $('gqb').onclick=()=>{gq=(gq+1)%GQ.length;sv.gq=gq;saveSv();applyGQ();$('gqb').textContent='Graphics: '+GQ[gq][0]};
@@ -2346,7 +2356,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=97;
+const BUILD=98;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
