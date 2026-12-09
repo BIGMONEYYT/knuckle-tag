@@ -155,7 +155,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <div id="pc2"><b>Computer</b><span id="pcm">Type a room code to play with friends</span><input id="pci" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ROOM CODE"><div id="pcr"><button id="pcj">Join</button><button id="pcp">Public lobby</button><button id="pcx">Close</button></div></div>
 <div id="rot">Turn your phone sideways, or use Rotate screen in the ☰ menu</div>
 <canvas id="cmp" width="420" height="44"></canvas>
-<div id="kf"></div><div id="clk"><b>Click to play</b><span>Your mouse controls the camera after you click</span></div><div id="fmap"><canvas id="fmc"></canvas><div id="fmt"></div><div id="fmh"><span><b>M</b> Close</span><span><b>Scroll</b> Zoom</span><span><b>Drag</b> Move</span><span><b>Click</b> <i class="tpm"></i>Place marker</span></div><button id="fmx" aria-label="Close map">✕</button></div>
+<div id="kf"></div><div id="fmap"><canvas id="fmc"></canvas><div id="fmt"></div><div id="fmh"><span><b>M</b> Close</span><span><b>Scroll</b> Zoom</span><span><b>Drag</b> Move</span><span><b>Click</b> <i class="tpm"></i>Place marker</span></div><button id="fmx" aria-label="Close map">✕</button></div>
 <div id="wn">Warning: the lava monkeys are speeding up!</div><div id="pad"><div id="lw"><div id="sp"><span>SPRINT</span><i id="stb"></i></div><div id="joy"><b id="kn"></b></div></div><div id="rw"><div id="ar"><div id="fly">FLY<small id="flt">3.0</small></div><div id="gn">GRENADE</div><div id="aim">AIM</div></div><div id="jr"><div id="cr">CROUCH</div><div id="jp">JUMP</div></div><div id="tg">TAG</div></div></div>
 <div id="ov">
 <h1><b>KNUCKLE</b></h1>
@@ -1282,9 +1282,8 @@ function brFPExtra(){if(!BR.slv){const sl=new THREE.Mesh(new THREE.CylinderGeome
  const st=new THREE.Mesh(new THREE.BoxGeometry(.05,1,.004),bndMat());st.visible=false;cam.add(st);BR.strp=st;
  const cf=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.04,10),new THREE.MeshPhongMaterial({color:0xeeeeee}));cf.visible=false;cam.add(cf);BR.capF=cf}}
 const BRI={al:"<svg viewBox='0 0 16 16'><circle cx='8' cy='5' r='3.2' fill='#fff'/><path d='M2 15c0-4 2.7-6 6-6s6 2 6 6z' fill='#fff'/></svg>",kl:"<svg viewBox='0 0 16 16'><circle cx='8' cy='8' r='5.5' fill='none' stroke='#fff' stroke-width='2'/><path d='M8 0v5M8 11v5M0 8h5M11 8h5' stroke='#fff' stroke-width='2'/></svg>",tm:"<svg viewBox='0 0 16 16'><circle cx='5' cy='5' r='2.6' fill='#fff'/><circle cx='11' cy='5' r='2.6' fill='#fff'/><path d='M0 14c0-3 2-5 5-5s5 2 5 5zM7 14c0-3 1.6-5 4-5s5 2 5 5z' fill='#fff'/></svg>",st:"<svg viewBox='0 0 16 16'><circle cx='8' cy='8' r='6.5' fill='none' stroke='#e07bff' stroke-width='2'/><path d='M8 4v4l3 2' stroke='#e07bff' stroke-width='2' fill='none'/></svg>"};
-function clkTick(){const el=$('clk'),need=!matchMedia('(pointer:coarse)').matches&&(state==='play'||state==='lobby')&&!paused&&!FM.on&&!document.pointerLockElement&&performance.now()-(window.__lkT||0)>300;el.style.display=need?'flex':'none'}
-$('clk').addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();window.__lkT=performance.now();lock();$('clk').style.display='none'});
-function brSpecTick(){clkTick();if(!BR.on||BR.ph==='wait')FM.pin=null;if(FM.on&&!(BR.on&&state==='play'))fmOpen(false);document.body.classList.toggle('br',!!BR.on&&state==='play');const el=$('spe');if(!BR.on||state!=='play'||BR.ph==='wait'){BR.specN='';if(el)el.style.display='none';return}
+document.addEventListener('pointerlockerror',()=>{window.__noLock=true});document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement)window.__noLock=false});
+function brSpecTick(){if(!BR.on||BR.ph==='wait')FM.pin=null;if(FM.on&&!(BR.on&&state==='play'))fmOpen(false);document.body.classList.toggle('br',!!BR.on&&state==='play');const el=$('spe');if(!BR.on||state!=='play'||BR.ph==='wait'){BR.specN='';if(el)el.style.display='none';return}
  if(BR.mode===2&&!BR.specN&&!P.dead){const m=brMateEnt(false);if(m){const r=m.isR?rem.get(m.peerId):null,dead=m.isB?!!m.dead:r?!!(r.q&&r.q.dd):!!m.dead;if(dead){BR.specN=String(m.nm||(r&&r.nm)||'Teammate').slice(0,16);feed('<b style="color:'+(m.cs||'#7fd1ff')+'">'+esc(BR.specN)+'</b> is now spectating you')}}}
  if(el)el.style.display=BR.specN&&!P.dead?'flex':'none'}
 function brHands(tp){brSpecTick();if(BR.slv){BR.slv.visible=false;BR.strp.visible=false;BR.capF.visible=false}if(!BR.on){PKG.visible=false;if(BR.itm)BR.itm.visible=false;return}const T=BR,hide=T.myPh===1||P.dead||tp||P.kn;
@@ -1822,7 +1821,7 @@ let lastTouch=0;addEventListener('touchstart',()=>{lastTouch=performance.now()},
 addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1500||matchMedia('(pointer:coarse)').matches)return;if(e.button===0){if(mode==='pvp'&&state==='play'){firing=true;tag()}else swing(0)}if(e.button===2){if(mode==='pvp'&&state==='play')setAim(true);else swing(1)}});addEventListener('mouseup',e=>{if(e.button===0)firing=false;if(e.button===2&&mode==='pvp')setAim(false)});addEventListener('blur',()=>{firing=false;if(mode==='pvp')setAim(false)});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.repeat)return;if(BR.on&&state==='play'){const dg=/^Digit([1-5])$/.exec(e.code);if(dg){brSel(+dg[1]-1);return}if(e.code==='KeyE'){brTryInteract();return}if(e.code==='KeyQ'){brSel((BR.sel+1)%5);return}if(e.code==='KeyM'){fmOpen(!FM.on);return}return}if(e.code==='KeyQ')swing(0);if(e.code==='KeyE')swing(1)});
-addEventListener('mousemove',e=>{if(document.pointerLockElement){yaw-=e.movementX*.0025*lkF();pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0025*lkF()))}});
+addEventListener('mousemove',e=>{const fb=!document.pointerLockElement&&window.__noLock&&(state==='play'||state==='lobby')&&!paused&&!FM.on&&!matchMedia('(pointer:coarse)').matches;if(document.pointerLockElement||fb){yaw-=(e.movementX||0)*.0025*lkF();pitch=Math.max(-1.4,Math.min(1.4,pitch-(e.movementY||0)*.0025*lkF()))}});
 let tx=null,ty=0;
 $('c').addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY});
 $('c').addEventListener('touchmove',e=>{if(state==='shop'||state==='gun'||state==='amenu'||state==='cmenu'||state==='pc')return;const t=e.changedTouches[0],[gx,gy]=toG(t.clientX-tx,t.clientY-ty);yaw-=gx*.006*lkF();pitch=Math.max(-1.4,Math.min(1.4,pitch-gy*.006*lkF()));tx=t.clientX;ty=t.clientY});
@@ -2347,7 +2346,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=96;
+const BUILD=97;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
