@@ -2617,7 +2617,7 @@ function vrInit(){if(XR.rig)return;R.xr.enabled=true;R.xr.setReferenceSpaceType(
  {const C=vrCanvas(768,384),m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.4),new THREE.MeshBasicMaterial({map:C.t,transparent:true,depthTest:false,fog:false}));m.renderOrder=45;m.position.set(0,-.02,-1.1);m.visible=false;XR.cam.add(m);XR.calP=Object.assign(C,{m});
   const q=C.q;q.fillStyle='rgba(16,36,31,.95)';q.beginPath();q.roundRect?q.roundRect(6,6,756,372,30):q.rect(6,6,756,372);q.fill();q.strokeStyle='#ffd23f';q.lineWidth=6;q.stroke();q.textAlign='center';
   q.fillStyle='#ffd23f';q.font='900 54px Impact,Arial Black,sans-serif';q.fillText('CALIBRATE FLOOR HEIGHT',384,78);q.fillStyle='#fff';q.font='700 32px Arial,sans-serif';
-  ['Stand up straight and let your arms','hang down, relaxed, at your sides.','Then pull either TRIGGER.'].forEach((l,i)=>q.fillText(l,384,150+i*46));q.fillStyle='#9fd';q.font='600 26px Arial,sans-serif';q.fillText('The ground will be just below your hands, so swings reach it.',384,318);q.fillText('Redo it anytime: Y menu > Calibrate floor',384,354);C.t.needsUpdate=true}
+  ['Stand up straight and let your arms','hang down, relaxed, at your sides.','Then pull either TRIGGER.'].forEach((l,i)=>q.fillText(l,384,150+i*46));q.fillStyle='#9fd';q.font='600 26px Arial,sans-serif';q.fillText('The ground will be right at your hands, so small swings reach it.',384,318);q.fillText('Redo it anytime: Y menu > Calibrate floor',384,354);C.t.needsUpdate=true}
  // floating menu panel
  {const M=vrCanvas(512,768),m=new THREE.Mesh(new THREE.PlaneGeometry(.72,1.08),new THREE.MeshBasicMaterial({map:M.t,transparent:true,depthTest:false,fog:false,side:THREE.DoubleSide}));m.renderOrder=40;m.visible=false;rig.add(m);XR.menu=Object.assign(M,{m,key:''})}
  R.xr.addEventListener('sessionstart',vrStart);R.xr.addEventListener('sessionend',vrEnd)}
@@ -2697,7 +2697,7 @@ function vrMenuItems(){const L=[];const btns=id=>{const box=$(id);if(!box)return
  L.push({t:'Close menu',f:()=>{XR.menuOn=false}});
  if(state==='play'||CX!==LX)L.push({t:'Return to lobby',f:()=>{closeMenu&&closeMenu();enterLobby()}});
  L.push({t:'Tag',f:()=>startMatch('tag')},{t:'Coin Rush',f:()=>$('cm1').click()},{t:'Only Up (climb)',f:()=>$('cm2').click()},{t:'Knuckle Royale (solo)',f:()=>$('am0').click()},{t:'Knuckle Royale (duos)',f:()=>$('am9').click()},{t:'Arena (guns)',f:()=>$('am1').click()},{t:'Gun Range',f:()=>$('am5').click()});
- L.push({t:'Snap turn: '+XR.snap+'°',keep:1,f:()=>{XR.snap=XR.snap===45?30:XR.snap===30?60:45}},{t:'Calibrate floor',f:()=>{XR.cal=true}},{t:'Recenter',f:()=>{XR.recT=.05}},{t:'Exit VR',f:()=>{try{R.xr.getSession().end()}catch(_){}}});
+ L.push({t:'Snap turn: '+XR.snap+'°',keep:1,f:()=>{XR.snap=XR.snap===45?30:XR.snap===30?60:45}},{t:'Calibrate floor',f:()=>{XR.cal=true}},{t:'Ground closer (+5 cm)',keep:1,f:()=>vrFloorAdj(.05)},{t:'Ground farther (-5 cm)',keep:1,f:()=>vrFloorAdj(-.05)},{t:'Recenter',f:()=>{XR.recT=.05}},{t:'Exit VR',f:()=>{try{R.xr.getSession().end()}catch(_){}}});
  return{title:'KNUCKLE VR MENU',L}}
 function vrMenuDraw(M,mi){const key=mi.title+'|'+mi.L.map(x=>x.t).join('|')+'|'+XR.hov;if(M.key===key)return;M.key=key;const q=M.q;q.clearRect(0,0,512,768);q.fillStyle='rgba(16,36,31,.94)';q.beginPath();q.roundRect?q.roundRect(4,4,504,760,28):q.rect(4,4,504,760);q.fill();q.strokeStyle='#ffd23f';q.lineWidth=5;q.stroke();
  q.fillStyle='#ffd23f';q.font='900 38px Impact,Arial Black,sans-serif';q.textAlign='center';q.fillText(mi.title.length>24?mi.title.slice(0,24)+'…':mi.title,256,62);
@@ -2711,8 +2711,9 @@ function vrMenuTick(){const M=XR.menu,mi=vrMenuItems();const on=!!(mi&&mi.L.leng
  const c=XR.ctl[1];XR.hov=-1;if(c){c.updateMatrixWorld(true);c.getWorldPosition(XV);c.getWorldQuaternion(XQ);XRC.set(XV,XV2.set(0,0,-1).applyQuaternion(XQ));M.m.updateMatrixWorld(true);const hit=XRC.intersectObject(M.m)[0];if(hit&&hit.uv){const py=(1-hit.uv.y)*768,i=Math.floor((py-92)/58);if(i>=0&&i<mi.L.length&&((py-92)%58)<48)XR.hov=i;XR.ptr.scale.z=hit.distance/XR.S}else XR.ptr.scale.z=3}
  vrMenuDraw(M,mi);return true}
 function vrCalibrate(){const hs=[];for(let h=0;h<2;h++){const g=XR.grip[h];if(g&&g.visible)hs.push(g.position.y)}const head=XR.cam.position.y;if(!hs.length||head<.5){toast('Hold both controllers so the headset can see them',2);return false}
- const hy=hs.reduce((a,b)=>a+b,0)/hs.length,F=Math.max(0,Math.min(head-.55,hy-.12)),S=Math.max(1.4,Math.min(2.1,2.05/Math.max(.5,head-F)));
+ const hy=hs.reduce((a,b)=>a+b,0)/hs.length,F=Math.max(0,Math.min(head-.5,hy+.01)),S=Math.max(1.4,Math.min(2.1,2.05/Math.max(.5,head-F)));
  XR.F=F;XR.S=S;sv.vrF=+F.toFixed(3);sv.vrS=+S.toFixed(3);saveSv();XR.cal=false;XR.calP.m.visible=false;XR.vel.set(0,0,0);XR.stuck=[false,false];XR.hist=[];vrRecenter();snd('ui');vrBuzz(0,.6,60);vrBuzz(1,.6,60);toast('Floor calibrated! Push the ground with your hands to move',3);return true}
+function vrFloorAdj(d){XR.F=Math.max(0,Math.min(XR.cam.position.y-.4,XR.F+d));sv.vrF=+XR.F.toFixed(3);saveSv();XR.stuck=[false,false];vrRecenter();toast('Ground '+(d>0?'closer':'farther')+' ('+Math.round(XR.F*100)+' cm up)',1.5)}
 function vrInput(dt){const rig=XR.rig;if(XR.cal){XR.calP.m.visible=true;const a=vrDown(0,0),b=vrDown(1,0);if(XR.recT>0){XR.recT-=dt;if(XR.recT<=0)vrRecenter()}if(XR.lastP){XV.subVectors(P.p,XR.lastP);if(XV.lengthSq()>1e-9){rig.position.add(XV);rig.updateMatrixWorld(true)}}if(a||b)vrCalibrate();jx=jy=0;firing=false;return}
  if(XR.recT>0){XR.recT-=dt;if(XR.recT<=0)vrRecenter()}
  // follow moves the game makes (teleports, cars, the bus, being carried)
@@ -2804,7 +2805,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=112;
+const BUILD=113;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
