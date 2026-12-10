@@ -1827,7 +1827,7 @@ function netTick(dt){
   const q=p.presence;if(!q||q.x===undefined)continue;live.add(p.peer);
   let r=rem.get(p.peer);if(!r){const e=ent(0x4a3524,false);e.isR=true;e.peerId=p.peer;e.vis.g.visible=false;addHB(e,2.15);e.hp=100;e.rsn=q.sn|0;r={e,eq:'',nm:null,init:0};rem.set(p.peer,r);lastDl[p.peer]=(q.dl&&q.dl[myPeer])||0;seenEl[p.peer]=q.en||0}
   const e=r.e,key=q.f+','+q.h+','+q.g+','+(q.s|0);
-  r.q=q;try{brPeer(p.peer,q,r)}catch(_){}if(q.vg)grabSeen(String(p.peer),q.vg,q.nm);rocketFx(e.vis,q.fo&&e.vis.g.visible);if((q.tw|0)!==(r.tw|0)){if(r.tw!==undefined&&(q.tw|0)>(r.tw|0))e.thrT=.5;r.tw=q.tw|0}if((q.dj|0)!==(r.dj|0)){if(r.dj!==undefined&&(q.dj|0)>(r.dj|0)&&e.vis.g.visible){djFx(e.p.x,e.p.y,e.p.z);if(Math.hypot(e.p.x-P.p.x,e.p.z-P.p.z)<14)snd('djump')}r.dj=q.dj|0}if((q.wv|0)!==(r.wv|0)){if(r.wv!==undefined&&(q.wv|0)>(r.wv|0))e.waveT=1.6;r.wv=q.wv|0}if(r.eq!==key){r.eq=key;const eq={f:Math.min(FUR.length-1,Math.max(0,q.f|0)),h:Math.min(HAT.length-1,Math.max(0,q.h|0)),g:Math.min(GEAR.length-1,Math.max(0,q.g|0)),s:Math.min(SHOE.length-1,Math.max(0,q.s|0))};dress0(e.vis,eq);e.base=FUR[eq.f][1];if(e.it)lava(e.vis.mat,true,e.base)}
+  r.q=q;try{brPeer(p.peer,q,r)}catch(_){}rocketFx(e.vis,q.fo&&e.vis.g.visible);if((q.tw|0)!==(r.tw|0)){if(r.tw!==undefined&&(q.tw|0)>(r.tw|0))e.thrT=.5;r.tw=q.tw|0}if((q.dj|0)!==(r.dj|0)){if(r.dj!==undefined&&(q.dj|0)>(r.dj|0)&&e.vis.g.visible){djFx(e.p.x,e.p.y,e.p.z);if(Math.hypot(e.p.x-P.p.x,e.p.z-P.p.z)<14)snd('djump')}r.dj=q.dj|0}if((q.wv|0)!==(r.wv|0)){if(r.wv!==undefined&&(q.wv|0)>(r.wv|0))e.waveT=1.6;r.wv=q.wv|0}if(r.eq!==key){r.eq=key;const eq={f:Math.min(FUR.length-1,Math.max(0,q.f|0)),h:Math.min(HAT.length-1,Math.max(0,q.h|0)),g:Math.min(GEAR.length-1,Math.max(0,q.g|0)),s:Math.min(SHOE.length-1,Math.max(0,q.s|0))};dress0(e.vis,eq);e.base=FUR[eq.f][1];if(e.it)lava(e.vis.mat,true,e.base)}
   if(q.nm!==r.nm){r.nm=q.nm;if(r.tag)e.vis.g.remove(r.tag);r.tag=nameTag(String(q.nm||'Player').slice(0,14));e.vis.g.add(r.tag)}
   const nx=+q.x||0,ny=+q.y||0,nz=+q.z||0;
   const qts=+q.ts||0;if(qts){if(qts!==r.lts){r.lts=qts;snapPush(r,qts,nx,ny,nz,+q.yaw||0,+q.pt||0)}}else{r.lts=0;r.buf=null}
@@ -2383,7 +2383,7 @@ function update(dt){const M=state==='play';
     if(al<tgt){const a=Math.min((P.grounded?42:9)*dt,tgt-al);P.v.x+=dx*a;P.v.z+=dz*a}}
   djTick(dt);if(!P.grounded)airVy=Math.min(airVy,P.v.y);else if(!wasG){const k=Math.min(1,Math.max(0,(-airVy-4)/14));if(k>0)landK=Math.max(landK,.35+.6*k);airVy=0}else airVy=0;wasG=P.grounded;landK=Math.max(0,landK-dt*1.8);thrT=Math.max(0,thrT-dt);waveT=Math.max(0,waveT-dt);lunge=Math.max(0,lunge-dt);swingT=Math.max(0,swingT-dt);gcd=Math.max(0,gcd-dt);
   if(grip){grip.t+=dt;const u=Math.min(1,grip.t/.38),sw=-1.5+2.5*u;P.p.set(grip.pt.x+grip.dx*sw,grip.pt.y-2.2+.3*Math.sin(u*Math.PI),grip.pt.z+grip.dz*sw);P.v.set(0,0,0);if(grip.t>=.38){P.v.x=grip.dx*10;P.v.z=grip.dz*10;P.v.y=7;swingT=.6;gcd=.6;grip=null}}}
-  if(VM.me){}else if(grabTick(dt)){}else if(XR.on&&vrFree()){vrMove(dt)}else if(brAir())brFly(dt);else{if(P.kn&&BR.on){if((P.rlT||0)>0){const u=P.rlT/RL_D,sp=6.2*(1-.6*u);P.v.x=P.rlDx*sp;P.v.z=P.rlDz*sp}else{const h=Math.hypot(P.v.x,P.v.z);if(h>1.7){P.v.x*=1.7/h;P.v.z*=1.7/h}}}climbTick(dt);phys(P,dt)}
+  if(VM.me){}else if(XR.on&&vrFree()){vrMove(dt)}else if(brAir())brFly(dt);else{if(P.kn&&BR.on){if((P.rlT||0)>0){const u=P.rlT/RL_D,sp=6.2*(1-.6*u);P.v.x=P.rlDx*sp;P.v.z=P.rlDz*sp}else{const h=Math.hypot(P.v.x,P.v.z);if(h>1.7){P.v.x*=1.7/h;P.v.z*=1.7/h}}}climbTick(dt);phys(P,dt)}
   for(const e of ents){e.stun=Math.max(0,e.stun-dt);if(!e.isP&&!e.isR&&M){if(e.isB)continue;if(host||duel||e.tx===undefined){if(e.off)continue;if(mode==='pvp')aiPvp(e,dt);else ai(e,dt);phys(e,dt)}else{const k=Math.min(1,12*dt);e.v.set((e.tx-e.p.x)*6,0,(e.tz-e.p.z)*6);e.p.x+=(e.tx-e.p.x)*k;e.p.z+=(e.tz-e.p.z)*k;e.p.y+=(e.ty-e.p.y)*k}}}
   if(M)for(let i=0;i<ents.length;i++)for(let j=i+1;j<ents.length;j++){const a=ents[i],b=ents[j];if(a.off||b.off||a.dead||b.dead)continue;const dx=b.p.x-a.p.x,dz=b.p.z-a.p.z,d=Math.hypot(dx,dz);if(d<1&&Math.abs(a.p.y-b.p.y)<1.6){const m=d>.001?(1-d)/2/d:.5,ux=d>.001?dx:1,uz=d>.001?dz:0;a.p.x-=ux*m;a.p.z-=uz*m;b.p.x+=ux*m;b.p.z+=uz*m}}
   for(const a of ents)if(M&&a.it&&a.stun<=0&&(!a.isR||a.act))for(const b of ents)if(!b.it&&(!b.isR||b.act)&&Math.hypot(a.p.x-b.p.x,a.p.z-b.p.z)<(a.isP&&lunge>0?2.3:1.3)&&Math.abs(a.p.y-b.p.y)<1.5){if(mode==='rush'){if(b===P&&!(P.inv>0)){const ls=Math.min(3,runCoins);sv.coins-=ls;runCoins-=ls;saveSv();P.stun=1.2;P.inv=3.5;a.stun=1.2;const dx2=P.p.x-a.p.x,dz2=P.p.z-a.p.z,dl=Math.hypot(dx2,dz2)||1;P.v.x=dx2/dl*7;P.v.z=dz2/dl*7;P.v.y=5;toast(ls?'Tagged! -'+ls+' coins':'Tagged!',1.4)}continue}snd('tag');setIt(b,true);b.stun=1.6;if(b.isR&&room){pendHit={to:b.peerId,n:++hitN};lastNet=1}}
@@ -2723,7 +2723,7 @@ function vrInput(dt){const rig=XR.rig;
  // left trigger: grenade
  if(vrDown(0,0)&&pvp)throwG();
  // grips: grab players, otherwise interact (chests, doors, cars, revive, computer)
- for(let h=0;h<2;h++){if(vrDown(h,1)){const w=vrHandW(h,XH);const e=w&&vrNearRem(w,1.25*XR.S/1.6);if(e){XR.held[h]={pid:String(e.peerId),nm:(rem.get(e.peerId)||{}).nm};vrBuzz(h,.7,50);snd('swing')}else if(h===1||!XR.held[0]){if(state==='lobby')tag();else if(BR.on)brTryInteract();else if(state==='play'&&mode==='pvp'&&VM.me)vhExit()}}if(!vrBtn(h,1)&&XR.held[h]){XR.held[h]=null;vrBuzz(h,.3,30)}}
+ for(let h=0;h<2;h++){if(vrDown(h,1)){if(state==='lobby')tag();else if(BR.on)brTryInteract();else if(state==='play'&&mode==='pvp'&&VM.me)vhExit()}}
  // A: jump / drop from bus / parachute   B: reload or roll   X: switch item
  if(vrDown(1,4)){if(brAir()||(BR.on&&BR.myPh!==0))jump();else if(!vrFree())jump()}
  if(vrDown(1,5)){if(P.kn&&BR.on)brRoll();else reloadGo()}
@@ -2757,7 +2757,7 @@ function vrHudDraw(){const H=XR.hud,q=H.q;q.clearRect(0,0,512,320);q.fillStyle='
   q.font='700 22px Arial,sans-serif';q.fillStyle='#cde';q.fillText((gun?gun.n:'')+'   Grenades: '+gren,18,262)}
  q.fillStyle='#ffd23f';q.font='800 24px Arial,sans-serif';q.fillText('Coins: '+sv.coins,18,300);q.textAlign='right';q.fillStyle='#9ab';q.font='600 18px Arial,sans-serif';q.fillText('Y menu  X item  B reload  GRIP open',494,300);H.t.needsUpdate=true}
 function xrPresence(o){if(!XR.on)return;const h=[];for(let k=0;k<2;k++){const w=vrHandW(k,XH);h.push(w?[+(w.x-P.p.x).toFixed(2),+(w.y-P.p.y).toFixed(2),+(w.z-P.p.z).toFixed(2)]:null)}vrHeadW(XHD);o.vr=[+(XHD.y-P.p.y).toFixed(2),h[0],h[1]];
- for(let k=1;k>=0;k--){const g=XR.held[k];if(g){const w=vrHandW(k,XH);if(w){const v=XR.hv[k];o.vg=[g.pid,+w.x.toFixed(2),+w.y.toFixed(2),+w.z.toFixed(2),+v.x.toFixed(1),+v.y.toFixed(1),+v.z.toFixed(1)];break}}}}
+}
 // non-VR side: being picked up by a VR giant
 let GRB=null;const GRBan={};
 function grabSeen(pid,g,nm){if(!g||String(g[0])!==String(myPeer)||XR.on||VM.me||brAir()||P.dead||(state!=='play'&&state!=='lobby'))return;if((GRBan[pid]||0)>tt)return;if(!GRB||GRB.pid!==pid){GRB={pid,t0:tt,nm};toast((nm||'A VR giant')+' picked you up!',2);snd('swing')}GRB.seen=tt;GRB.x=g[1];GRB.y=g[2];GRB.z=g[3];GRB.vx=g[4];GRB.vy=g[5];GRB.vz=g[6]}
@@ -2794,10 +2794,10 @@ else{
  (function lm(){if(window.mqtt)return conn();if(mi>=MU.length)return;const sc=document.createElement('script');sc.src=MU[mi++];sc.onload=()=>{window.mqtt?conn():lm()};sc.onerror=lm;document.head.appendChild(sc)})();
 }
 
-dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip grabs or opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
+dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=110;
+const BUILD=111;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
