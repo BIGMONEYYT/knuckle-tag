@@ -2639,9 +2639,9 @@ function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&
  const cur=m.userData.c=(m.userData.c||0)+(c-(m.userData.c||0))*Math.min(1,dt*18);for(const [b,t] of m.userData.fing){b.rotation.x=-(.15+cur*1.25);t.rotation.x=-(.1+cur*1.35)}m.userData.th.rotation.x=-.15-cur*.55;m.userData.th2.rotation.x=-cur*.9;
  const sq=XR.curlT[h]>0?1-XR.curlT[h]/.18:1;m.scale.set(1.04*(1+.12*(1-sq)),1.04*(1-.14*(1-sq)),1.04)}
 function vrStart(){XR.on=true;try{closeMenu()}catch(_){}XR.tp0=sv.tp;sv.tp=0;XR.lastP=null;XR.vel.set(0,0,0);XR.held=[null,null];firing=false;try{document.exitPointerLock()}catch(_){}try{sun.castShadow=false}catch(_){}
- try{const l=R.xr.getSession().renderState.baseLayer;if(l&&'fixedFoveation' in l)l.fixedFoveation=1}catch(_){}
+ try{const l=R.xr.getSession().renderState.baseLayer;if(l&&'fixedFoveation' in l)l.fixedFoveation=1}catch(_){}try{const se=R.xr.getSession(),fr=se.supportedFrameRates;if(se.updateTargetFrameRate&&fr&&fr.length){const want=[...fr].filter(f=>f>=72).sort((a,b)=>a-b)[0];if(want)se.updateTargetFrameRate(want).catch(()=>{})}}catch(_){}
  $('ov').style.display='none';if(state==='menu'||state==='over')enterLobby();XR.recT=.35;XR.S=sv.vrS>1?sv.vrS:1.6;XR.F=sv.vrF>=0?+sv.vrF:0;vrRecenter();XR.cal=true;toast('No legs! Push the ground and walls with your hands to move and jump. Y = menu',6)}
-function vrEnd(){XR.on=false;XR.cal=false;if(XR.calP)XR.calP.m.visible=false;sv.tp=XR.tp0||0;jx=jy=0;firing=false;try{sun.castShadow=true}catch(_){}XR.menuOn=false;if(XR.menu)XR.menu.m.visible=false;resize()}
+function vrEnd(){XR.on=false;try{xbClear()}catch(_){}XR.cal=false;if(XR.calP)XR.calP.m.visible=false;sv.tp=XR.tp0||0;jx=jy=0;firing=false;try{sun.castShadow=true}catch(_){}XR.menuOn=false;if(XR.menu)XR.menu.m.visible=false;resize()}
 function vrEnter(){if(!navigator.xr){$('msg').textContent='VR needs a WebXR browser. Open this link in the Meta Quest Browser on your Quest 3 or 3S.';return}
  if(state==='menu'){$('go').click();if(state==='menu')return}
  navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){toast('This browser cannot start VR. Use the Meta Quest Browser.',4);return}
@@ -2772,6 +2772,7 @@ function grabSeen(pid,g,nm){if(!g||String(g[0])!==String(myPeer)||XR.on||VM.me||
 function grabTick(dt){if(!GRB)return false;if(XR.on||VM.me||brAir()||P.dead){GRB=null;return false}const gone=tt-GRB.seen>.25,old=tt-GRB.t0>6;
  if(gone||old){P.v.set(GRB.vx||0,GRB.vy||0,GRB.vz||0).clampLength(0,24);if(P.v.length()>6)toast('YEET!',1.2);if(old)GRBan[GRB.pid]=tt+3;GRB=null;return false}
  const k=Math.min(1,16*dt);P.p.x+=(GRB.x-P.p.x)*k;P.p.y+=(Math.max(0,GRB.y-1.05)-P.p.y)*k;P.p.z+=(GRB.z-P.p.z)*k;P.v.set(0,0,0);P.grounded=false;return true}
+function vrMirrorWanted(){XR.mf=(XR.mf||0)+1;if(XR.mf%3)return false;XR.cam.getWorldQuaternion(XQ);XV.set(0,0,-1).applyQuaternion(XQ);return XV.z<.1}
 // your own legless giant body, only for the lobby mirror while in VR
 function vrMirrorPose(on,sv0){const v=PV;if(!on){v.g.scale.setScalar(1);v.legs.forEach(l=>l.visible=true);v.g.position.copy(sv0.p);v.g.rotation.y=sv0.ry;sv0.ui.forEach(([o,vis])=>o.visible=vis);return}
  const st={p:v.g.position.clone(),ry:v.g.rotation.y,ui:[XR.toast.m,XR.ip.m,XR.calP.m,XR.menu.m,XR.hud.m,XR.laser,XR.ptr].map(o=>[o,o.visible])};st.ui.forEach(([o])=>o.visible=false);vrHeadW(XHD);const hH=XHD.y-P.p.y,sc=Math.max(1.4,Math.min(2.4,hH/1.85));
@@ -2786,11 +2787,59 @@ function vrRemotePose(e){const r=rem.get(e.peerId),q=r&&r.q,v=e.vis;if(!q||!Arra
  for(const [hi,ai] of[[2,0],[1,1]]){const hp=q.vr[hi];if(!Array.isArray(hp))continue;const a=v.arms[ai],par=a.parent;XV.set(e.p.x+hp[0],e.p.y+hp[1],e.p.z+hp[2]);par.worldToLocal(XV);XV.sub(a.position);if(XV.lengthSq()<1e-6)continue;XV.normalize();a.quaternion.setFromUnitVectors(XDN,XV);if(a.userData.el)a.userData.el.rotation.x=0}
  if(e.gun&&e.gun.visible){e.gun.rotation.set(-Math.PI/2,0,0)}}
 const XO=new THREE.Vector3();
+// ---- VR draw-call batching: static meshes near you are merged into a few big meshes (same look, far fewer draw calls).
+// Originals stay in the scene for game logic; if the game moves, hides or changes one, it is pulled out of its batch right away.
+const XB={on:false,mem:[],bat:new Map(),zone:'',t:0,chk:0,dyn:new WeakSet(),snap:new WeakMap()};
+function xbOk(o){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||XB.dyn.has(o))return false;if(o.renderOrder||o.frustumCulled===false||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender)return false;
+ const g=o.geometry;if(!g||!g.attributes||!g.attributes.position||(g.morphAttributes&&Object.keys(g.morphAttributes).length))return false;
+ const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m||m.transparent||m.alphaTest>0||!(m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshStandardMaterial||m.isMeshBasicMaterial))return false}
+ if(Array.isArray(o.material)&&!(g.groups&&g.groups.length))return false;let e=o;while(e){if(!e.visible)return false;if(e===scene)return true;if(e.parent===XR.rig||e===cam)return false;e=e.parent}return false}
+function xbMs1(m,h){const c=m.color,e=m.emissive;return ((h*31+(c?c.r*255+c.g*65280+c.b*16711680:0))%1e12)*7+(e?e.r+e.g*3+e.b*9:0)+(m.map?m.map.id:0)*13+m.opacity*17}
+function xbMs(o){const M=o.material;if(!Array.isArray(M))return xbMs1(M,1);let h=1;for(const m of M)h=xbMs1(m,h);return h}
+function xbSnap(o){const a=new Float64Array(17);a.set(o.matrixWorld.elements);a[16]=1;return{m:a,mat:o.material,geo:o.geometry,ms:xbMs(o)}}
+function xbSame(o,s){if(o.material!==s.mat||o.geometry!==s.geo||xbMs(o)!==s.ms)return false;let e=o;while(e){if(!e.visible)return false;if(e===scene)break;e=e.parent}if(!e)return false;const m=o.matrixWorld.elements;for(let i=0;i<16;i++)if(Math.abs(m[i]-s.m[i])>1e-5)return false;return true}
+function xbSig(m){return[m.type,m.color&&m.color.getHex(),m.map&&m.map.uuid,m.bumpMap&&m.bumpMap.uuid,m.normalMap&&m.normalMap.uuid,m.emissive&&m.emissive.getHex(),m.emissiveMap&&m.emissiveMap.uuid,m.specular&&m.specular.getHex(),m.shininess,m.side,m.flatShading,m.vertexColors,m.bumpScale,m.roughness,m.metalness,m.fog,m.wireframe,m.polygonOffset,m.depthWrite,m.toneMapped].join(',')}
+function xbKeyFor(o,m,cx,cz){return xbSig(m)+'|'+cx+'|'+cz}
+function xbBuild(){xbClear();scene.updateMatrixWorld(true);const C=120,px=P.p.x,pz=P.p.z,cand=[];
+ scene.traverse(o=>{if(!xbOk(o))return;const p=XV.setFromMatrixPosition(o.matrixWorld);if(Math.abs(p.x-px)>700||Math.abs(p.z-pz)>700)return;const s=XB.snap.get(o);if(!s||!xbSame(o,s)){XB.snap.set(o,xbSnap(o));return}cand.push(o)});
+ const groups=new Map();
+ for(const o of cand){const p=XV.setFromMatrixPosition(o.matrixWorld),cx=Math.floor(p.x/C),cz=Math.floor(p.z/C),g=o.geometry;
+  const parts=Array.isArray(o.material)?g.groups.map(gr=>[o.material[gr.materialIndex],gr.start,gr.count]):[[o.material,0,g.index?g.index.count:g.attributes.position.count]];
+  for(const [m,st,ct] of parts){if(!m||ct<=0)continue;const k=xbKeyFor(o,m,cx,cz);let G=groups.get(k);if(!G){G={m,items:[],uv:!!(m.map||m.bumpMap||m.normalMap||m.alphaMap||m.emissiveMap||m.specularMap),col:!!m.vertexColors,cell:[cx,cz]};groups.set(k,G)}G.items.push([o,st,ct])}}
+ for(const [k,G] of groups){const owners=new Set(G.items.map(x=>x[0]));if(owners.size<2)continue;const mesh=xbMerge(G);if(!mesh)continue;mesh.userData.xb=k;mesh.userData.own=owners;scene.add(mesh);XB.bat.set(k,{mesh,G});for(const o of owners){if(!o.userData.xbK)o.userData.xbK=new Set();o.userData.xbK.add(k)}}
+ const all=new Set();for(const {G} of XB.bat.values())for(const it of G.items)all.add(it[0]);
+ for(const o of all){o.userData.xbL=o.layers.mask;o.layers.mask=0;XB.mem.push(o)}XB.on=true}
+const XBN=new THREE.Matrix3();
+function xbMerge(G){let nv=0,ni=0;for(const [o,st,ct] of G.items){nv+=o.geometry.attributes.position.count;ni+=ct}if(nv>2e6)return null;
+ const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=G.uv?new Float32Array(nv*2):null,col=G.col?new Float32Array(nv*3):null,idx=new Uint32Array(ni);let vo=0,io=0;
+ for(const [o,st,ct] of G.items){const g=o.geometry,P2=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,Cc=g.attributes.color,mw=o.matrixWorld,e=mw.elements;XBN.getNormalMatrix(mw);const n=XBN.elements,flip=mw.determinant()<0;
+  for(let i=0;i<P2.count;i++){const x=P2.getX(i),y=P2.getY(i),z=P2.getZ(i),j=(vo+i)*3;pos[j]=e[0]*x+e[4]*y+e[8]*z+e[12];pos[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];pos[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+   if(N){const a=N.getX(i),b=N.getY(i),c=N.getZ(i);let nx=n[0]*a+n[3]*b+n[6]*c,ny=n[1]*a+n[4]*b+n[7]*c,nz=n[2]*a+n[5]*b+n[8]*c;const l=Math.hypot(nx,ny,nz)||1;nor[j]=nx/l;nor[j+1]=ny/l;nor[j+2]=nz/l}
+   if(uv&&U){uv[(vo+i)*2]=U.getX(i);uv[(vo+i)*2+1]=U.getY(i)}if(col){if(Cc){col[j]=Cc.getX(i);col[j+1]=Cc.getY(i);col[j+2]=Cc.getZ(i)}else{col[j]=col[j+1]=col[j+2]=1}}}
+  const I=g.index;for(let t=0;t<ct;t+=3){const a=I?I.getX(st+t):st+t,b=I?I.getX(st+t+1):st+t+1,c=I?I.getX(st+t+2):st+t+2;idx[io++]=vo+a;if(flip){idx[io++]=vo+c;idx[io++]=vo+b}else{idx[io++]=vo+b;idx[io++]=vo+c}}
+  if(!N){}vo+=P2.count}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));if(uv)geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(col)geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setIndex(new THREE.BufferAttribute(idx,1));
+ if(G.items.some(([o])=>!o.geometry.attributes.normal))geo.computeVertexNormals();geo.computeBoundingSphere();geo.computeBoundingBox();
+ const m=new THREE.Mesh(geo,G.m);m.matrixAutoUpdate=false;m.updateMatrix();m.receiveShadow=G.items.some(([o])=>o.receiveShadow);m.name='xbatch';return m}
+function xbPull(o){// object changed: show it normally again and rebuild the batches it was in
+ XB.dyn.add(o);o.layers.mask=o.userData.xbL||1;const ks=o.userData.xbK;if(!ks)return;delete o.userData.xbK;
+ for(const k of ks){const B=XB.bat.get(k);if(!B)continue;scene.remove(B.mesh);B.mesh.geometry.dispose();XB.bat.delete(k);B.G.items=B.G.items.filter(it=>it[0]!==o);const owners=new Set(B.G.items.map(x=>x[0]));
+  if(owners.size>=2){const mesh=xbMerge(B.G);if(mesh){mesh.userData.xb=k;mesh.userData.own=owners;scene.add(mesh);XB.bat.set(k,{mesh,G:B.G});continue}}
+  for(const p of owners){p.userData.xbK&&p.userData.xbK.delete(k);if(!p.userData.xbK||!p.userData.xbK.size){p.layers.mask=p.userData.xbL||1;delete p.userData.xbK}}}}
+function xbClear(){for(const o of XB.mem){if(o.userData.xbK){o.layers.mask=o.userData.xbL||1;delete o.userData.xbK}}XB.mem=[];for(const {mesh} of XB.bat.values()){scene.remove(mesh);mesh.geometry.dispose()}XB.bat.clear();XB.on=false}
+function xbTick(dt){const zone=state+'|'+CX+'|'+(BR.on?BR.myPh===0?'g':'a':'');if(!XR.on){if(XB.on)xbClear();XB.zone='';return}
+ if(zone!==XB.zone){XB.zone=zone;XB.t=0;XB.pass=0;XB.sn=0;if(XB.on)xbClear()}XB.t+=dt;
+ // build passes: snapshot, then merge whatever stayed still (a later pass picks up things that settled late)
+ if(XB.pass===undefined||XB.t<.05)XB.pass=0;const PS=[[.8,2.2],[6,8.5],[16,19]];if(XB.pass<PS.length){const [sn,bd]=PS[XB.pass];if(XB.t>=sn&&!XB.sn){XB.sn=1;scene.traverse(o=>{if(xbOk(o)&&!o.userData.xbK)XB.snap.set(o,xbSnap(o))})}if(XB.t>=bd&&(state==='play'||state==='lobby')){XB.sn=0;XB.pass++;xbBuild()}}
+ if(!XB.on)return;
+ // watch merged objects: anything moved, hidden, re-parented or re-skinned leaves its batch
+ const L=XB.mem,n=L.length;if(!n)return;const per=Math.max(120,Math.ceil(n/6));for(let k=0;k<per;k++){const i=(XB.chk++)%n,o=L[i];if(!o.userData.xbK)continue;const s=XB.snap.get(o);if(!s||!xbSame(o,s))xbPull(o)}
+ if(XB.chk>1e9)XB.chk=0}
 function loop(t){if(!VRQ)requestAnimationFrame(loop);const raw=Math.min((t-t0)/1000,.05);adRes((t-t0)||16);const dt=raw>pdt*1.8&&raw<.05?pdt*.5+raw*.5:raw;pdt=dt;t0=t;
   try{netTick(dt)}catch(_){}if(XR.on)try{vrInput(dt)}catch(e){console.error(e)}if(!paused&&(state==='play'||state==='lobby'))update(dt);else tt+=dt;
   if(state==='menu')yaw+=dt*.15;
   if(state==='lobby'||state==='shop'){const sp=Math.hypot(P.v.x,P.v.z),sw=Math.sin(tt*9)*Math.min(1,sp/5);AV.g.rotation.y=state==='shop'?tt*.7:0;AV.arms[0].rotation.x=sw;AV.arms[1].rotation.x=-sw;AV.legs[0].rotation.x=-sw*.9;AV.legs[1].rotation.x=sw*.9;AV.torso.rotation.x=.18+Math.min(.34,sp*.027);if(state==='shop'){R.setRenderTarget(mrt);R.render(ms,mc);R.setRenderTarget(null)}}
-  if(state==='rr'&&RR.s){rrTick(dt);R.render(RR.s,RR.c)}else{draw();if(XR.on)try{vrPost(dt)}catch(e){console.error(e)}if(state==='lobby'&&CX===LX&&(!XR.on||(XR.mf=(XR.mf||0)+1)%2))mirrorPass();R.render(scene,XR.on?XR.cam:cam)}}
+  if(state==='rr'&&RR.s){rrTick(dt);R.render(RR.s,RR.c)}else{draw();if(XR.on)try{vrPost(dt)}catch(e){console.error(e)}if(XR.on)try{xbTick(dt)}catch(e){console.error(e);xbClear()}if(state==='lobby'&&CX===LX&&(!XR.on||vrMirrorWanted()))mirrorPass();R.render(scene,XR.on?XR.cam:cam)}}
 if(window.claude&&claude.use){claude.use('room').then(r=>{if(r){room=r;mainRoom=r}}).catch(()=>{});claude.use('user').then(async u=>{if(u&&u.me){const m=await u.me();if(m&&m.name&&!sv.name)myName=String(m.name).slice(0,14)}}).catch(()=>{})}
 else{
  // ---- standalone website multiplayer (public MQTT relay, no accounts) ----
@@ -2811,7 +2860,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=114;
+const BUILD=115;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
