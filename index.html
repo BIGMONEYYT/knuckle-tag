@@ -2598,7 +2598,7 @@ $('rrs').onclick=e=>{e.stopPropagation();rrSpin()};$('rrp').onclick=e=>{e.stopPr
 addEventListener('keydown',e=>{if(state!=='rr')return;if(e.code==='Space'){e.preventDefault();rrPull()}else if(e.code==='Enter'){if(RR.G&&RR.G.ph==='wait')rrDo('start')}else if(e.code==='KeyS')rrSpin()});
 // ======================= VR (WebXR: Meta Quest 3 / 3S) =======================
 const VRQ=/[?&]vr(=|&|$)/.test(location.search);
-const XR={on:false,S:1.6,rig:null,cam:null,ctl:[null,null],grip:[null,null],src:[null,null],hm:[null,null],gun:null,laser:null,pb:[[],[]],stuck:[false,false],curlT:[0,0],anc:[new THREE.Vector3(),new THREE.Vector3()],vel:new THREE.Vector3(),hist:[],lastP:null,ryaw:0,turnArm:true,menuOn:false,menu:null,menuIt:[],hov:-1,hud:null,hudT:0,toast:null,held:[null,null],hv:[new THREE.Vector3(),new THREE.Vector3()],hp:[new THREE.Vector3(),new THREE.Vector3()],tmpE:{p:new THREE.Vector3(),v:new THREE.Vector3(),isP:false},snap:45,grounded:false,contact:false};
+const XR={on:false,S:(sv.vrS>1?sv.vrS:1.6),F:(sv.vrF>=0?+sv.vrF:0),cal:false,rig:null,cam:null,ctl:[null,null],grip:[null,null],src:[null,null],hm:[null,null],gun:null,laser:null,pb:[[],[]],stuck:[false,false],curlT:[0,0],anc:[new THREE.Vector3(),new THREE.Vector3()],vel:new THREE.Vector3(),hist:[],lastP:null,ryaw:0,turnArm:true,menuOn:false,menu:null,menuIt:[],hov:-1,hud:null,hudT:0,toast:null,held:[null,null],hv:[new THREE.Vector3(),new THREE.Vector3()],hp:[new THREE.Vector3(),new THREE.Vector3()],tmpE:{p:new THREE.Vector3(),v:new THREE.Vector3(),isP:false},snap:45,grounded:false,contact:false};
 const XV=new THREE.Vector3(),XV2=new THREE.Vector3(),XQ=new THREE.Quaternion(),XDN=new THREE.Vector3(0,-1,0);
 function vrCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return{c,q:c.getContext('2d'),t}}
 function vrInit(){if(XR.rig)return;R.xr.enabled=true;R.xr.setReferenceSpaceType('local-floor');try{R.xr.setFramebufferScaleFactor(.9)}catch(_){}
@@ -2614,6 +2614,10 @@ function vrInit(){if(XR.rig)return;R.xr.enabled=true;R.xr.setReferenceSpaceType(
  {const H=vrCanvas(512,320),m=new THREE.Mesh(new THREE.PlaneGeometry(.2,.125),new THREE.MeshBasicMaterial({map:H.t,transparent:true,depthTest:false,fog:false}));m.renderOrder=30;m.position.set(.01,.06,.07);m.rotation.set(-1.05,0,0);XR.hud=Object.assign(H,{m})}
  {const T=vrCanvas(1024,160),m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.17),new THREE.MeshBasicMaterial({map:T.t,transparent:true,depthTest:false,fog:false}));m.renderOrder=31;m.position.set(0,-.28,-1.25);m.visible=false;XR.cam.add(m);XR.toast=Object.assign(T,{m,last:''})}
  {const I=vrCanvas(512,96),m=new THREE.Mesh(new THREE.PlaneGeometry(.36,.0675),new THREE.MeshBasicMaterial({map:I.t,transparent:true,depthTest:false,fog:false}));m.renderOrder=32;m.position.set(.06,-.15,-1.2);m.visible=false;XR.cam.add(m);XR.ip=Object.assign(I,{m,last:''})}
+ {const C=vrCanvas(768,384),m=new THREE.Mesh(new THREE.PlaneGeometry(.8,.4),new THREE.MeshBasicMaterial({map:C.t,transparent:true,depthTest:false,fog:false}));m.renderOrder=45;m.position.set(0,-.02,-1.1);m.visible=false;XR.cam.add(m);XR.calP=Object.assign(C,{m});
+  const q=C.q;q.fillStyle='rgba(16,36,31,.95)';q.beginPath();q.roundRect?q.roundRect(6,6,756,372,30):q.rect(6,6,756,372);q.fill();q.strokeStyle='#ffd23f';q.lineWidth=6;q.stroke();q.textAlign='center';
+  q.fillStyle='#ffd23f';q.font='900 54px Impact,Arial Black,sans-serif';q.fillText('CALIBRATE FLOOR HEIGHT',384,78);q.fillStyle='#fff';q.font='700 32px Arial,sans-serif';
+  ['Stand up straight and let your arms','hang down, relaxed, at your sides.','Then pull either TRIGGER.'].forEach((l,i)=>q.fillText(l,384,150+i*46));q.fillStyle='#9fd';q.font='600 26px Arial,sans-serif';q.fillText('The ground will be just below your hands, so swings reach it.',384,318);q.fillText('Redo it anytime: Y menu > Calibrate floor',384,354);C.t.needsUpdate=true}
  // floating menu panel
  {const M=vrCanvas(512,768),m=new THREE.Mesh(new THREE.PlaneGeometry(.72,1.08),new THREE.MeshBasicMaterial({map:M.t,transparent:true,depthTest:false,fog:false,side:THREE.DoubleSide}));m.renderOrder=40;m.visible=false;rig.add(m);XR.menu=Object.assign(M,{m,key:''})}
  R.xr.addEventListener('sessionstart',vrStart);R.xr.addEventListener('sessionend',vrEnd)}
@@ -2628,22 +2632,22 @@ function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}const sd=h===0?-1:
  const fing=[];for(let i=0;i<4;i++){const x=(-.027+i*.018)*1,len=i===0||i===3?.026:.031,b=new THREE.Group();b.position.set(x,-.002,-.058);hand.add(b);
   add(new THREE.CylinderGeometry(.0095,.0098,len+.006,8),sk,0,0,-len/2,1,1,1,b).rotation.x=Math.PI/2;
   const t=new THREE.Group();t.position.z=-len;b.add(t);add(new THREE.CylinderGeometry(.0085,.009,len*.8,8),sk,0,0,-len*.4,1,1,1,t).rotation.x=Math.PI/2;add(S(.0088),nl,0,.002,-len*.8,1,.7,1,t);add(S(.0115),fur,0,.007,.004,1,.6,1.1,b);fing.push([b,t])}
- const th=new THREE.Group();th.position.set(-sd*.036,-.008,-.02);th.rotation.set(0,-sd*.6,-sd*.35);hand.add(th);add(new THREE.CylinderGeometry(.01,.011,.034,8),sk,0,0,-.017,1,1,1,th).rotation.x=Math.PI/2;add(S(.0095),nl,0,.002,-.034,1,.7,1,th);
- m.userData={fing,th,fur};m.scale.setScalar(.92);m.position.set(0,-.01,.02);g.add(m);XR.hm[h]=m}
+ const th=new THREE.Group();th.position.set(-sd*.04,-.006,-.006);th.rotation.set(-.15,-sd*.75,-sd*.3);hand.add(th);add(S(.017),fur,0,.004,0,1.1,.9,1.2,th);add(new THREE.CylinderGeometry(.0125,.014,.034,10),sk,0,0,-.019,1,1,1,th).rotation.x=Math.PI/2;const th2=new THREE.Group();th2.position.z=-.036;th.add(th2);add(new THREE.CylinderGeometry(.0112,.0122,.028,10),sk,0,0,-.012,1,1,1,th2).rotation.x=Math.PI/2;add(S(.0112),sk,0,0,-.027,1,1,1,th2);add(S(.0095),nl,0,.006,-.03,1,.55,1.05,th2);m.userData.th2=th2;
+ m.userData=Object.assign(m.userData,{fing,th,fur});m.scale.setScalar(1.04);m.position.set(0,-.01,.02);g.add(m);XR.hm[h]=m}
 function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&s.gamepad,gv=gp&&gp.buttons[1]?gp.buttons[1].value:0,tv=gp&&gp.buttons[0]?gp.buttons[0].value:0;
  let c=Math.max(gv,tv*.7);if(h===1&&XR.gun&&XR.gun.visible)c=1;if(XR.stuck[h])c=Math.min(c,.15);XR.curlT[h]=Math.max(0,(XR.curlT[h]||0)-dt);
- const cur=m.userData.c=(m.userData.c||0)+(c-(m.userData.c||0))*Math.min(1,dt*18);for(const [b,t] of m.userData.fing){b.rotation.x=-(.15+cur*1.25);t.rotation.x=-(.1+cur*1.35)}m.userData.th.rotation.x=-cur*.7;
- const sq=XR.curlT[h]>0?1-XR.curlT[h]/.18:1;m.scale.set(.92*(1+.12*(1-sq)),.92*(1-.14*(1-sq)),.92)}
+ const cur=m.userData.c=(m.userData.c||0)+(c-(m.userData.c||0))*Math.min(1,dt*18);for(const [b,t] of m.userData.fing){b.rotation.x=-(.15+cur*1.25);t.rotation.x=-(.1+cur*1.35)}m.userData.th.rotation.x=-.15-cur*.55;m.userData.th2.rotation.x=-cur*.9;
+ const sq=XR.curlT[h]>0?1-XR.curlT[h]/.18:1;m.scale.set(1.04*(1+.12*(1-sq)),1.04*(1-.14*(1-sq)),1.04)}
 function vrStart(){XR.on=true;try{closeMenu()}catch(_){}XR.tp0=sv.tp;sv.tp=0;XR.lastP=null;XR.vel.set(0,0,0);XR.held=[null,null];firing=false;try{document.exitPointerLock()}catch(_){}try{sun.castShadow=false}catch(_){}
  try{const l=R.xr.getSession().renderState.baseLayer;if(l&&'fixedFoveation' in l)l.fixedFoveation=1}catch(_){}
- $('ov').style.display='none';if(state==='menu'||state==='over')enterLobby();XR.recT=.35;vrRecenter();toast('No legs! Push the ground and walls with your hands to move and jump. Y = menu',6)}
-function vrEnd(){XR.on=false;sv.tp=XR.tp0||0;jx=jy=0;firing=false;try{sun.castShadow=true}catch(_){}XR.menuOn=false;if(XR.menu)XR.menu.m.visible=false;resize()}
+ $('ov').style.display='none';if(state==='menu'||state==='over')enterLobby();XR.recT=.35;XR.S=sv.vrS>1?sv.vrS:1.6;XR.F=sv.vrF>=0?+sv.vrF:0;vrRecenter();XR.cal=true;toast('No legs! Push the ground and walls with your hands to move and jump. Y = menu',6)}
+function vrEnd(){XR.on=false;XR.cal=false;if(XR.calP)XR.calP.m.visible=false;sv.tp=XR.tp0||0;jx=jy=0;firing=false;try{sun.castShadow=true}catch(_){}XR.menuOn=false;if(XR.menu)XR.menu.m.visible=false;resize()}
 function vrEnter(){if(!navigator.xr){$('msg').textContent='VR needs a WebXR browser. Open this link in the Meta Quest Browser on your Quest 3 or 3S.';return}
  if(state==='menu'){$('go').click();if(state==='menu')return}
  navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){toast('This browser cannot start VR. Use the Meta Quest Browser.',4);return}
   navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(s=>R.xr.setSession(s)).catch(e=>toast('Could not start VR: '+(e&&e.message||e),4))}).catch(()=>{})}
 function vrHeadLocal(){return XR.cam.position}
-function vrRecenter(){const rig=XR.rig;XR.ryaw=yaw;rig.rotation.set(0,XR.ryaw,0);rig.scale.setScalar(XR.S);const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(P.p.x-(hx*c+hz*s),P.p.y,P.p.z-(-hx*s+hz*c));rig.updateMatrixWorld(true);XR.lastP=P.p.clone()}
+function vrRecenter(){const rig=XR.rig;XR.ryaw=yaw;rig.rotation.set(0,XR.ryaw,0);rig.scale.setScalar(XR.S);const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(P.p.x-(hx*c+hz*s),P.p.y-XR.F*XR.S,P.p.z-(-hx*s+hz*c));rig.updateMatrixWorld(true);XR.lastP=P.p.clone()}
 function vrHeadW(v){XR.rig.updateMatrixWorld(true);return v.copy(vrHeadLocal()).applyMatrix4(XR.rig.matrixWorld)}
 function vrHandW(h,v){const g=XR.grip[h];if(!g||!g.visible)return null;return v.setFromMatrixPosition(g.matrix).applyMatrix4(XR.rig.matrixWorld)}
 function vrFree(){return(state==='play'||state==='lobby')&&!VM.me&&!brAir()&&!P.dead&&!GRB}
@@ -2669,7 +2673,7 @@ function vrMove(dt){const rig=XR.rig,S=XR.S,r=.07*S;dt=Math.min(dt,.05);
  if(n){XACC.multiplyScalar(1/n);if(P.kn){XACC.x*=.35;XACC.z*=.35}rig.position.add(XACC);if(XACC.y>0&&XR.vel.y<0)XR.vel.y=0;
   const dl=XACC.length();if(dl>1e-5){const k=XACC.dot(XR.vel)/dl;if(k<0)XR.vel.addScaledVector(XACC,-k/dl)}}
  // body (feet + torso under the head) against floors and walls
- rig.updateMatrixWorld(true);vrHeadW(XHD);const e=XR.tmpE;e.p.set(XHD.x,rig.position.y,XHD.z);e.v.set(0,0,0);const bx=e.p.x,by=e.p.y,bz=e.p.z;phys(e,0);rig.position.x+=e.p.x-bx;rig.position.y+=e.p.y-by;rig.position.z+=e.p.z-bz;XR.grounded=!!e.grounded;
+ rig.updateMatrixWorld(true);vrHeadW(XHD);const e=XR.tmpE,fo=XR.F*S;e.p.set(XHD.x,rig.position.y+fo,XHD.z);e.v.set(0,0,0);const bx=e.p.x,by=e.p.y,bz=e.p.z;phys(e,0);rig.position.x+=e.p.x-bx;rig.position.y+=e.p.y-by;rig.position.z+=e.p.z-bz;XR.grounded=!!e.grounded;
  if(XR.grounded&&XR.vel.y<0)XR.vel.y=0;
  // stick walking (optional) and ground friction
  if(n||XR.grounded){const f=Math.max(0,1-(n?14:7)*dt);XR.vel.x*=f;XR.vel.z*=f;if(n)XR.vel.y*=f}
@@ -2677,7 +2681,7 @@ function vrMove(dt){const rig=XR.rig,S=XR.S,r=.07*S;dt=Math.min(dt,.05);
  rig.updateMatrixWorld(true);XR.hist.push([tt,rig.position.x,rig.position.y,rig.position.z,n>0]);while(XR.hist.length>5)XR.hist.shift();
  if(wasC&&!n&&XR.hist.length>3){const a=XR.hist[0],b=XR.hist[XR.hist.length-1],T=b[0]-a[0];if(T>.01){XV.set((b[1]-a[1])/T,(b[2]-a[2])/T,(b[3]-a[3])/T);XV.multiplyScalar(1.22);const L=XV.length(),mxs=P.kn?2.5:11.5;if(L>mxs)XV.multiplyScalar(mxs/L);if(L>.8)XR.vel.copy(XV)}}
  // wall/edge clamps from the map bounds
- vrHeadW(XHD);P.p.set(XHD.x,rig.position.y,XHD.z);P.v.copy(XR.vel);P.grounded=XR.grounded||n>0;XR.lastP=P.p.clone();
+ vrHeadW(XHD);P.p.set(XHD.x,rig.position.y+XR.F*S,XHD.z);P.v.copy(XR.vel);P.grounded=XR.grounded||n>0;XR.lastP=P.p.clone();
  // tag with your hands when you are IT
  if(state==='play'&&mode==='tag'&&P.it&&P.stun<=0)for(let h=0;h<2;h++){const w=vrHandW(h,XH);if(!w)continue;for(const b of ents){if(b.isP||b.it||b.off||b.dead||(b.isR&&!b.act))continue;if(Math.hypot(w.x-b.p.x,w.z-b.p.z)<.75&&w.y>b.p.y-.2&&w.y<b.p.y+2.1){snd('tag');setIt(b,true);b.stun=1.6;if(b.isR&&room){pendHit={to:b.peerId,n:++hitN};lastNet=1}vrBuzz(h,.8,60)}}}}
 function vrBuzz(h,a,ms){const s=XR.src[h],gp=s&&s.gamepad;if(gp&&gp.hapticActuators&&gp.hapticActuators[0])try{gp.hapticActuators[0].pulse(a,ms)}catch(_){}}
@@ -2693,7 +2697,7 @@ function vrMenuItems(){const L=[];const btns=id=>{const box=$(id);if(!box)return
  L.push({t:'Close menu',f:()=>{XR.menuOn=false}});
  if(state==='play'||CX!==LX)L.push({t:'Return to lobby',f:()=>{closeMenu&&closeMenu();enterLobby()}});
  L.push({t:'Tag',f:()=>startMatch('tag')},{t:'Coin Rush',f:()=>$('cm1').click()},{t:'Only Up (climb)',f:()=>$('cm2').click()},{t:'Knuckle Royale (solo)',f:()=>$('am0').click()},{t:'Knuckle Royale (duos)',f:()=>$('am9').click()},{t:'Arena (guns)',f:()=>$('am1').click()},{t:'Gun Range',f:()=>$('am5').click()});
- L.push({t:'Snap turn: '+XR.snap+'°',keep:1,f:()=>{XR.snap=XR.snap===45?30:XR.snap===30?60:45}},{t:'Recenter',f:()=>{XR.recT=.05}},{t:'Exit VR',f:()=>{try{R.xr.getSession().end()}catch(_){}}});
+ L.push({t:'Snap turn: '+XR.snap+'°',keep:1,f:()=>{XR.snap=XR.snap===45?30:XR.snap===30?60:45}},{t:'Calibrate floor',f:()=>{XR.cal=true}},{t:'Recenter',f:()=>{XR.recT=.05}},{t:'Exit VR',f:()=>{try{R.xr.getSession().end()}catch(_){}}});
  return{title:'KNUCKLE VR MENU',L}}
 function vrMenuDraw(M,mi){const key=mi.title+'|'+mi.L.map(x=>x.t).join('|')+'|'+XR.hov;if(M.key===key)return;M.key=key;const q=M.q;q.clearRect(0,0,512,768);q.fillStyle='rgba(16,36,31,.94)';q.beginPath();q.roundRect?q.roundRect(4,4,504,760,28):q.rect(4,4,504,760);q.fill();q.strokeStyle='#ffd23f';q.lineWidth=5;q.stroke();
  q.fillStyle='#ffd23f';q.font='900 38px Impact,Arial Black,sans-serif';q.textAlign='center';q.fillText(mi.title.length>24?mi.title.slice(0,24)+'…':mi.title,256,62);
@@ -2706,7 +2710,10 @@ function vrMenuTick(){const M=XR.menu,mi=vrMenuItems();const on=!!(mi&&mi.L.leng
  M.m.visible=on;XR.menuIt=on?mi.L:[];XR.ptr.visible=on;if(!on)return false;
  const c=XR.ctl[1];XR.hov=-1;if(c){c.updateMatrixWorld(true);c.getWorldPosition(XV);c.getWorldQuaternion(XQ);XRC.set(XV,XV2.set(0,0,-1).applyQuaternion(XQ));M.m.updateMatrixWorld(true);const hit=XRC.intersectObject(M.m)[0];if(hit&&hit.uv){const py=(1-hit.uv.y)*768,i=Math.floor((py-92)/58);if(i>=0&&i<mi.L.length&&((py-92)%58)<48)XR.hov=i;XR.ptr.scale.z=hit.distance/XR.S}else XR.ptr.scale.z=3}
  vrMenuDraw(M,mi);return true}
-function vrInput(dt){const rig=XR.rig;
+function vrCalibrate(){const hs=[];for(let h=0;h<2;h++){const g=XR.grip[h];if(g&&g.visible)hs.push(g.position.y)}const head=XR.cam.position.y;if(!hs.length||head<.5){toast('Hold both controllers so the headset can see them',2);return false}
+ const hy=hs.reduce((a,b)=>a+b,0)/hs.length,F=Math.max(0,Math.min(head-.55,hy-.12)),S=Math.max(1.4,Math.min(2.1,2.05/Math.max(.5,head-F)));
+ XR.F=F;XR.S=S;sv.vrF=+F.toFixed(3);sv.vrS=+S.toFixed(3);saveSv();XR.cal=false;XR.calP.m.visible=false;XR.vel.set(0,0,0);XR.stuck=[false,false];XR.hist=[];vrRecenter();snd('ui');vrBuzz(0,.6,60);vrBuzz(1,.6,60);toast('Floor calibrated! Push the ground with your hands to move',3);return true}
+function vrInput(dt){const rig=XR.rig;if(XR.cal){XR.calP.m.visible=true;const a=vrDown(0,0),b=vrDown(1,0);if(XR.recT>0){XR.recT-=dt;if(XR.recT<=0)vrRecenter()}if(XR.lastP){XV.subVectors(P.p,XR.lastP);if(XV.lengthSq()>1e-9){rig.position.add(XV);rig.updateMatrixWorld(true)}}if(a||b)vrCalibrate();jx=jy=0;firing=false;return}
  if(XR.recT>0){XR.recT-=dt;if(XR.recT<=0)vrRecenter()}
  // follow moves the game makes (teleports, cars, the bus, being carried)
  if(XR.lastP){XV.subVectors(P.p,XR.lastP);if(XV.lengthSq()>1e-9){rig.position.add(XV);rig.updateMatrixWorld(true)}}
@@ -2732,7 +2739,7 @@ function vrInput(dt){const rig=XR.rig;
  for(let h=0;h<2;h++){const w=vrHandW(h,XH);if(w){if(dt>0)XR.hv[h].subVectors(w,XR.hp[h]).multiplyScalar(1/dt).clampLength(0,30);XR.hp[h].copy(w)}}}
 function vrPost(dt){const rig=XR.rig;
  if(!vrFree()){// carried by the game (car seat, bus, parachute, menus): keep your head over the player position
-  const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(P.p.x-(hx*c+hz*s),P.p.y,P.p.z-(-hx*s+hz*c));XR.lastP=P.p.clone()}
+  const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(P.p.x-(hx*c+hz*s),P.p.y-XR.F*XR.S,P.p.z-(-hx*s+hz*c));XR.lastP=P.p.clone()}
  rig.updateMatrixWorld(true);
  hands.forEach(h=>h.visible=false);PG.visible=false;if(typeof PKG!=='undefined')PKG.visible=false;if(BR.fpg)BR.fpg.visible=false;if(BR.itm)BR.itm.visible=false;PV.g.visible=false;
  for(let h=0;h<2;h++)if(XR.hm[h]){XR.hm[h].visible=true;const it=P.it&&mode==='tag';if(XR.hm[h].userData.it!==it){XR.hm[h].userData.it=it;XR.hm[h].userData.fur.emissive.setHex(it?0x881000:0)}}
@@ -2742,7 +2749,7 @@ function vrPost(dt){const rig=XR.rig;
  XR.laser.visible=XR.gun.visible;for(let h=0;h<2;h++)vrHandCurl(h,dt);
  // HUD on left wrist
  XR.hudT-=dt;if(XR.hudT<=0){XR.hudT=.15;vrHudDraw();vrPromptTick()}
- const tm=XR.toast;let txt=wt>0?$('wn').textContent:'';{const bb=$('brb');if(!txt&&bb&&bb.style.display!=='none'&&bb.offsetParent!==null)txt=(bb.innerText||'').replace(/\s+/g,' ').trim()}txt=txt.replace(/Press JUMP \(Space\)/gi,'Press A').replace(/\bJUMP\b/g,'A');if(txt!==tm.last){tm.last=txt;const q=tm.q;q.clearRect(0,0,1024,160);if(txt){const tx2=txt.length>56?txt.slice(0,56)+'…':txt;q.font='800 36px Arial,sans-serif';q.textAlign='center';const w=Math.min(1016,q.measureText(tx2).width+50);q.fillStyle='rgba(200,30,20,.88)';q.fillRect(512-w/2,34,w,90);q.fillStyle='#fff';q.fillText(tx2,512,92)}tm.t.needsUpdate=true}tm.m.visible=!!txt}
+ const tm=XR.toast;let txt=wt>0?$('wn').textContent:'';{const bb=$('brb');if(!txt&&bb&&bb.style.display!=='none'&&bb.offsetParent!==null)txt=(bb.innerText||'').replace(/\s+/g,' ').trim()}txt=txt.replace(/Press JUMP \(Space\)/gi,'Press A').replace(/\bJUMP\b/g,'A');if(txt!==tm.last){tm.last=txt;const q=tm.q;q.clearRect(0,0,1024,160);if(txt){const tx2=txt.length>56?txt.slice(0,56)+'…':txt;q.font='800 36px Arial,sans-serif';q.textAlign='center';const w=Math.min(1016,q.measureText(tx2).width+50);q.fillStyle='rgba(200,30,20,.88)';q.fillRect(512-w/2,34,w,90);q.fillStyle='#fff';q.fillText(tx2,512,92)}tm.t.needsUpdate=true}tm.m.visible=!!txt&&!XR.cal}
 function vrPromptTick(){const I=XR.ip;let t='';
  if(!XR.menuIt.length&&state==='play'&&BR.on&&!P.dead&&BR.myPh===0){if(VM.me)t='Exit vehicle';else if(!P.kn){let g=null;try{g=brPick()}catch(_){}if(g)t=g.k==='c'?'Open':g.k==='d'?(g.o.open?'Close':'Open'):g.k==='v'?(vhOcc(g.o)[0]===null?'Drive':'Ride'):g.k==='r'?'Revive':g.k==='p'?'Pick up '+brDropName(g.o.it):''}}
  if(!t&&state==='lobby'&&!XR.menuIt.length){try{if(typeof nearPC==='function'&&nearPC())t='Use computer'}catch(_){}}
@@ -2766,7 +2773,7 @@ function grabTick(dt){if(!GRB)return false;if(XR.on||VM.me||brAir()||P.dead){GRB
  const k=Math.min(1,16*dt);P.p.x+=(GRB.x-P.p.x)*k;P.p.y+=(Math.max(0,GRB.y-1.05)-P.p.y)*k;P.p.z+=(GRB.z-P.p.z)*k;P.v.set(0,0,0);P.grounded=false;return true}
 // draw remote VR players as giants with arms that follow their real hands
 function vrRemotePose(e){const r=rem.get(e.peerId),q=r&&r.q,v=e.vis;if(!q||!Array.isArray(q.vr)){if(e.vrS){e.vrS=0;v.g.scale.setScalar(1);v.legs.forEach(l=>l.visible=true);if(e.gun&&e.gun.parent!==v.arms[1].userData.el)v.arms[1].userData.el.add(e.gun)}return}
- const sc=Math.max(1.15,Math.min(2.4,(+q.vr[0]||2.6)/1.85));e.vrS=sc;v.g.scale.setScalar(sc);v.legs.forEach(l=>l.visible=false);if(!Array.isArray(q.vs))v.g.position.y=e.p.y+(+q.vr[0]||2.6)-1.8*sc;v.g.rotation.y=(e.ryaw||0)+Math.PI;
+ const sc=Math.max(1.4,Math.min(2.4,(+q.vr[0]||2.6)/1.85));e.vrS=sc;v.g.scale.setScalar(sc);v.legs.forEach(l=>l.visible=false);if(!Array.isArray(q.vs))v.g.position.y=e.p.y+(+q.vr[0]||2.6)-1.8*sc;v.g.rotation.y=(e.ryaw||0)+Math.PI;
  if(e.gun&&e.gun.parent!==v.arms[0].userData.el)v.arms[0].userData.el.add(e.gun);
  v.g.updateMatrixWorld(true);
  for(const [hi,ai] of[[2,0],[1,1]]){const hp=q.vr[hi];if(!Array.isArray(hp))continue;const a=v.arms[ai],par=a.parent;XV.set(e.p.x+hp[0],e.p.y+hp[1],e.p.z+hp[2]);par.worldToLocal(XV);XV.sub(a.position);if(XV.lengthSq()<1e-6)continue;XV.normalize();a.quaternion.setFromUnitVectors(XDN,XV);if(a.userData.el)a.userData.el.rotation.x=0}
@@ -2797,7 +2804,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=111;
+const BUILD=112;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
