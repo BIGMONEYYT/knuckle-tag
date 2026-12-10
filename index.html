@@ -2649,7 +2649,7 @@ function vrEnter(){if(!navigator.xr){$('msg').textContent='VR needs a WebXR brow
  navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){toast('This browser cannot start VR. Use the Meta Quest Browser.',4);return}
   navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(s=>R.xr.setSession(s)).catch(e=>toast('Could not start VR: '+(e&&e.message||e),4))}).catch(()=>{})}
 function vrHeadLocal(){return XR.cam.position}
-function vrRecenter(){const rig=XR.rig;XR.ryaw=yaw;rig.rotation.set(0,XR.ryaw,0);rig.scale.setScalar(XR.S);const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(P.p.x-(hx*c+hz*s),P.p.y-XR.F*XR.S,P.p.z-(-hx*s+hz*c));rig.updateMatrixWorld(true);XR.lastP=P.p.clone()}
+function vrRecenter(){const rig=XR.rig;XR.ryaw=yaw;rig.rotation.set(0,XR.ryaw,0);rig.scale.setScalar(XR.S);const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(P.p.x-(hx*c+hz*s),P.p.y-XR.F*XR.S,P.p.z-(-hx*s+hz*c));rig.updateMatrixWorld(true);(XR.lastP||(XR.lastP=new THREE.Vector3())).copy(P.p)}
 function vrHeadW(v){XR.rig.updateMatrixWorld(true);return v.copy(vrHeadLocal()).applyMatrix4(XR.rig.matrixWorld)}
 function vrHandW(h,v){const g=XR.grip[h];if(!g||!g.visible)return null;return v.setFromMatrixPosition(g.matrix).applyMatrix4(XR.rig.matrixWorld)}
 function vrFree(){return(state==='play'||state==='lobby')&&!VM.me&&!brAir()&&!P.dead&&!GRB}
@@ -2683,7 +2683,7 @@ function vrMove(dt){const rig=XR.rig,S=XR.S,r=.07*S;dt=Math.min(dt,.05);
  rig.updateMatrixWorld(true);XR.hist.push([tt,rig.position.x,rig.position.y,rig.position.z,n>0]);while(XR.hist.length>5)XR.hist.shift();
  if(wasC&&!n&&XR.hist.length>3){const a=XR.hist[0],b=XR.hist[XR.hist.length-1],T=b[0]-a[0];if(T>.01){XV.set((b[1]-a[1])/T,(b[2]-a[2])/T,(b[3]-a[3])/T);XV.multiplyScalar(1.22);const L=XV.length(),mxs=P.kn?2.5:11.5;if(L>mxs)XV.multiplyScalar(mxs/L);if(L>.8)XR.vel.copy(XV)}}
  // wall/edge clamps from the map bounds
- vrHeadW(XHD);P.p.set(XHD.x,rig.position.y+XR.F*S,XHD.z);P.v.copy(XR.vel);P.grounded=XR.grounded||n>0;XR.lastP=P.p.clone();
+ vrHeadW(XHD);P.p.set(XHD.x,rig.position.y+XR.F*S,XHD.z);P.v.copy(XR.vel);P.grounded=XR.grounded||n>0;(XR.lastP||(XR.lastP=new THREE.Vector3())).copy(P.p);
  // tag with your hands when you are IT
  if(state==='play'&&mode==='tag'&&P.it&&P.stun<=0)for(let h=0;h<2;h++){const w=vrHandW(h,XH);if(!w)continue;for(const b of ents){if(b.isP||b.it||b.off||b.dead||(b.isR&&!b.act))continue;if(Math.hypot(w.x-b.p.x,w.z-b.p.z)<.75&&w.y>b.p.y-.2&&w.y<b.p.y+2.1){snd('tag');setIt(b,true);b.stun=1.6;if(b.isR&&room){pendHit={to:b.peerId,n:++hitN};lastNet=1}vrBuzz(h,.8,60)}}}}
 function vrBuzz(h,a,ms){const s=XR.src[h],gp=s&&s.gamepad;if(gp&&gp.hapticActuators&&gp.hapticActuators[0])try{gp.hapticActuators[0].pulse(a,ms)}catch(_){}}
@@ -2743,7 +2743,7 @@ function vrInput(dt){const rig=XR.rig;if(XR.cal){XR.calP.m.visible=true;const a=
 function vrPost(dt){const rig=XR.rig;
  if(!vrFree()){// carried by the game (car seat, bus, parachute, menus): keep your head over the player position
   let tx=P.p.x,ty=P.p.y,tz=P.p.z;if(BR.on&&BR.myPh===1&&BR.bus){const b=BR.bus;if(XR.busTop===undefined){let best=null,bv=0;b.updateMatrixWorld(true);const by=b.getWorldPosition(new THREE.Vector3()).y;b.traverse(o=>{if(!o.isMesh)return;const bb=new THREE.Box3().setFromObject(o),cy=(bb.min.y+bb.max.y)/2;if(Math.abs(cy-by)>3.5)return;const sz=bb.getSize(XV),v=sz.x*sz.z;if(v>bv){bv=v;best=bb}});const bp=b.getWorldPosition(XV2);XR.busTop=best?best.max.y-bp.y:2.5}const bp=b.getWorldPosition(XV2);tx=bp.x;ty=bp.y+XR.busTop;tz=bp.z}
-  const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(tx-(hx*c+hz*s),ty-XR.F*XR.S,tz-(-hx*s+hz*c));XR.lastP=P.p.clone()}
+  const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(tx-(hx*c+hz*s),ty-XR.F*XR.S,tz-(-hx*s+hz*c));(XR.lastP||(XR.lastP=new THREE.Vector3())).copy(P.p)}
  rig.updateMatrixWorld(true);if(XR.calP)XR.calP.m.visible=XR.cal;
  hands.forEach(h=>h.visible=false);PG.visible=false;if(typeof PKG!=='undefined')PKG.visible=false;if(BR.fpg)BR.fpg.visible=false;if(BR.itm)BR.itm.visible=false;PV.g.visible=false;
  for(let h=0;h<2;h++)if(XR.hm[h]){XR.hm[h].visible=true;const it=P.it&&mode==='tag';if(XR.hm[h].userData.it!==it){XR.hm[h].userData.it=it;XR.hm[h].userData.fur.emissive.setHex(it?0x881000:0)}}
@@ -2789,11 +2789,11 @@ function vrMirrorPass(){vrMirrorSetup();cam.updateMatrixWorld();vrHeadW(XHD);XR.
  R.setRenderTarget(null);R.xr.enabled=xe;vrMirrorPose(false,vm);hands.forEach((h,i)=>h.visible=hv[i]);PG.visible=pg;PV.g.visible=pv;[MP.visible,MPL.visible,MPR.visible]=mv}
 function vrMirrorWanted(){if(!MP)return false;vrMirrorEyes(true);XR.cam.getWorldQuaternion(XQ);XV.set(0,0,-1).applyQuaternion(XQ);return XV.z<.1}
 // two-bone arm IK for VR avatars (bent elbows instead of stiff straight arms)
-const IKA=new THREE.Vector3(),IKB=new THREE.Vector3(),IKC=new THREE.Vector3(),IKD=new THREE.Vector3(),IKM=new THREE.Matrix4(),IKP=new THREE.Vector3(0,-.35,-1).normalize();
+const IKA=new THREE.Vector3(),IKB=new THREE.Vector3(),IKC=new THREE.Vector3(),IKD=new THREE.Vector3(),IKM=new THREE.Matrix4(),IKP=new THREE.Vector3(0,-.35,-1).normalize(),IKX=new THREE.Vector3(),IKY=new THREE.Vector3(),IKZ=new THREE.Vector3(),IKF=new THREE.Vector3();
 function apeIK(a,tw){const par=a.parent,el=a.userData.el;if(!par||!el)return;const A=.38,B=.4;const T=IKA.copy(tw);par.worldToLocal(T);T.sub(a.position);let d=T.length();if(d<1e-4)return;const dir=IKB.copy(T).multiplyScalar(1/d);d=Math.max(.12,Math.min(A+B-.002,d));
  const ax=IKC.crossVectors(dir,IKP);if(ax.lengthSq()<1e-6)ax.set(1,0,0);ax.normalize();const al=Math.acos(Math.max(-1,Math.min(1,(A*A+d*d-B*B)/(2*A*d))));const u=IKD.copy(dir).applyAxisAngle(ax,al);
- const th=Math.PI-Math.acos(Math.max(-1,Math.min(1,(A*A+B*B-d*d)/(2*A*B))));const yL=u.clone().negate(),f=dir.clone().multiplyScalar(d).sub(u.clone().multiplyScalar(A)),fp=f.sub(u.clone().multiplyScalar(f.dot(u)));
- let zL=fp.lengthSq()>1e-8?fp.normalize().negate():ax.clone().cross(yL).normalize();const xL=new THREE.Vector3().crossVectors(yL,zL).normalize();zL=new THREE.Vector3().crossVectors(xL,yL).normalize();IKM.makeBasis(xL,yL,zL);a.quaternion.setFromRotationMatrix(IKM);el.rotation.set(th,0,0)}
+ const th=Math.PI-Math.acos(Math.max(-1,Math.min(1,(A*A+B*B-d*d)/(2*A*B))));const yL=IKY.copy(u).negate(),f=IKF.copy(dir).multiplyScalar(d).addScaledVector(u,-A);f.addScaledVector(u,-f.dot(u));
+ let zL=f.lengthSq()>1e-8?IKZ.copy(f).normalize().negate():IKZ.crossVectors(ax,yL).normalize();const xL=IKX.crossVectors(yL,zL).normalize();zL=IKZ.crossVectors(xL,yL).normalize();IKM.makeBasis(xL,yL,zL);a.quaternion.setFromRotationMatrix(IKM);el.rotation.set(th,0,0)}
 // your own legless giant body, only for the lobby mirror while in VR
 function vrMirrorPose(on,sv0){const v=PV;if(!on){v.g.scale.setScalar(1);v.legs.forEach(l=>l.visible=true);v.g.position.copy(sv0.p);v.g.rotation.y=sv0.ry;sv0.ui.forEach(([o,vis])=>o.visible=vis);return}
  const st={p:v.g.position.clone(),ry:v.g.rotation.y,ui:[XR.toast.m,XR.ip.m,XR.calP.m,XR.menu.m,XR.hud.m,XR.laser,XR.ptr].concat(VH.el?[VH.el.m]:[]).map(o=>[o,o.visible])};st.ui.forEach(([o])=>o.visible=false);vrHeadW(XHD);const hH=XHD.y-P.p.y,sc=Math.max(1.4,Math.min(2.4,hH/1.85));
@@ -2933,7 +2933,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=117;
+const BUILD=118;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
