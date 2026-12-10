@@ -5,3 +5,4 @@
 - Multiplayer on the site uses a public MQTT relay (topic prefix `knucktag-bmyt-v1/lobby/`) through a shim that mimics the claude.ai `room` API (`peers()`, `presence()`).
 - No maintenance screen anymore (user asked not to kick players during updates). Do not push version.json with "m".
 - User preference: after finishing any update (pushed + live), send a PushNotification (e.g. "Knuckle update live: <what changed>") in case they left the app.
+- VR version: `?vr` query (link: /vr/ redirects to ../?vr). WebXR code lives in index.html (search 'VR (WebXR'). Test with /tmp/xremu.js style fake navigator.xr.
