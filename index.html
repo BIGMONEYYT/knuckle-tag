@@ -2802,7 +2802,7 @@ function vrGtBuild(v){const u=v.g.userData,t=v.torso,fm=t.children.find(o=>o.isM
  const belly=new THREE.Mesh(new THREE.SphereGeometry(.3,24,18),sk);belly.position.set(0,-.06,.27);belly.scale.set(.92,1.22,.3);t.add(belly);parts.push(belly);
  const arms=[];for(const a of v.arms){const sh=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),fm);a.add(sh);const up=vrCapY(.1,.38,fm);a.add(up);const el=a.userData.el,lo=vrCapY(.093,.36,fm);el.add(lo);
   const hand=new THREE.Group();hand.position.y=-.4;el.add(hand);const pm=new THREE.Mesh(new THREE.SphereGeometry(.088,16,12),fm);pm.scale.set(1.05,.85,.62);hand.add(pm);
-  for(let f=0;f<3;f++){const c=vrCapY(.024,.075,fm);c.position.set(-.042+f*.042,-.055,.0);c.rotation.z=(f-1)*.12;hand.add(c)}const th=vrCapY(.026,.06,fm);th.position.set((a.position.x<0?1:-1)*.07,-.01,.03);th.rotation.z=(a.position.x<0?1:-1)*.9;hand.add(th);
+  for(let f=0;f<2;f++){const c=vrCapY(.032,.1,fm);c.position.set(f?.034:-.034,-.06,0);c.rotation.z=f?.2:-.2;c.scale.x=1.1;hand.add(c)}const th=vrCapY(.03,.07,fm);th.position.set(0,-.02,.07);th.rotation.x=.9;hand.add(th);
   parts.push(sh,up,lo,hand);arms.push({a,p0:a.position.clone()})}
  u.gt={parts,hide,arms,hp:v.hd.position.clone(),hs:v.hd.scale.clone()}}
 function vrGtBody(v,on){const u=v.g.userData;if(on&&!u.gt)vrGtBuild(v);const G=u.gt;v.legs.forEach(l=>l.visible=!on);if(!G)return;
@@ -2988,7 +2988,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=126;
+const BUILD=127;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
