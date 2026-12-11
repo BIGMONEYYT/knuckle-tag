@@ -2629,23 +2629,21 @@ function vrInit(){if(XR.rig)return;R.xr.enabled=true;R.xr.setReferenceSpaceType(
  R.xr.addEventListener('sessionstart',vrStart);R.xr.addEventListener('sessionend',vrEnd)}
 function vrCaps(r,len,mat){// smooth capsule pointing along -z, starting at the origin
  const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14,1,true),mat);c.rotation.x=Math.PI/2;c.position.z=-len/2;g.add(c);const a=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),mat);g.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),mat);b.position.z=-len;g.add(b);return g}
-function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}const sd=h===0?-1:1,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
- const fur=new THREE.MeshPhongMaterial({color:fc,map:FURT,bumpMap:FURB,bumpScale:.05,specular:0x18120e,shininess:6}),sk=new THREE.MeshPhongMaterial({color:0x2c2420,specular:0x3a3028,shininess:16});
- const add=(geo,mat,x,y,z,sx,sy,sz,p)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);(p||m).add(o);return o},S=r=>new THREE.SphereGeometry(r,18,14);
- const hand=new THREE.Group();hand.rotation.set(-.5,0,sd*.2);m.add(hand);
- add(S(.05),sk,0,-.006,-.01,1.05,.5,1.08,hand);// leathery palm
- add(S(.053),fur,0,.008,-.004,1.06,.55,1.1,hand);// furry back of the hand
- add(S(.04),fur,0,.004,.05,1.05,.85,1.05,hand);// wrist
- add(new THREE.CylinderGeometry(.04,.045,.08,18),fur,0,.004,.1,1,1,1,hand).rotation.x=Math.PI/2;// forearm cuff
- const fing=[];for(let i=0;i<4;i++){const x=-.036+i*.024,b=new THREE.Group();b.position.set(x,-.004,-.05+Math.abs(i-1.5)*.004);hand.add(b);
-  const l1=i===0||i===3?.024:.028,l2=i===0||i===3?.019:.022;b.add(vrCaps(.0128,l1,sk));const t=new THREE.Group();t.position.z=-l1;b.add(t);t.add(vrCaps(.0122,l2,sk));
-  add(S(.0135),fur,0,.008,.004,1,.55,1.1,b);fing.push([b,t])}
- const th=new THREE.Group();th.position.set(-sd*.044,-.01,-.012);th.rotation.set(-.2,-sd*.7,0);hand.add(th);th.add(vrCaps(.0142,.026,sk));const th2=new THREE.Group();th2.position.z=-.026;th.add(th2);th2.add(vrCaps(.0132,.02,sk));m.userData.th2=th2;
- m.userData=Object.assign(m.userData,{fing,th,fur});m.scale.setScalar(1.04);m.position.set(0,-.01,.02);g.add(m);XR.hm[h]=m}
-function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&s.gamepad,gv=gp&&gp.buttons[1]?gp.buttons[1].value:0,tv=gp&&gp.buttons[0]?gp.buttons[0].value:0;
- let c=Math.max(gv,tv*.7);if(h===1&&XR.gun&&XR.gun.visible)c=1;if(XR.stuck[h])c=Math.min(c,.15);XR.curlT[h]=Math.max(0,(XR.curlT[h]||0)-dt);
- const cur=m.userData.c=(m.userData.c||0)+(c-(m.userData.c||0))*Math.min(1,dt*18);for(const [b,t] of m.userData.fing){b.rotation.x=-(.15+cur*1.25);t.rotation.x=-(.1+cur*1.35)}m.userData.th.rotation.x=-.15-cur*.55;m.userData.th2.rotation.x=-cur*.9;
- const sq=XR.curlT[h]>0?1-XR.curlT[h]/.18:1;m.scale.set(1.04*(1+.12*(1-sq)),1.04*(1-.14*(1-sq)),1.04)}
+function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}// Gorilla Tag style 3-finger hand: two big fingers + a thumb
+ const sd=h===0?-1:1,ts=-sd,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
+ const fur=new THREE.MeshPhongMaterial({color:fc,map:FURT,bumpMap:FURB,bumpScale:.04,specular:0x18120e,shininess:8});
+ const hand=new THREE.Group();hand.rotation.set(-.35,0,sd*.12);m.add(hand);
+ const palm=new THREE.Mesh(new THREE.SphereGeometry(.052,22,16),fur);palm.scale.set(1.06,.52,1.05);hand.add(palm);
+ const cuff=new THREE.Mesh(new THREE.SphereGeometry(.036,18,12),fur);cuff.scale.set(1,.85,1.1);cuff.position.z=.05;hand.add(cuff);
+ const fin=(x,spl)=>{const b=new THREE.Group();b.position.set(x,.002,-.044);b.rotation.y=spl;hand.add(b);const s1=vrCaps(.024,.05,fur);s1.scale.x=1.12;b.add(s1);const t=new THREE.Group();t.position.z=-.05;b.add(t);const s2=vrCaps(.022,.046,fur);s2.scale.x=1.1;t.add(s2);return[b,t]};
+ const idx=fin(ts*.024,-ts*.17),mid=fin(-ts*.024,ts*.15);
+ const th=new THREE.Group();th.position.set(ts*.044,-.004,-.004);th.rotation.set(0,ts*1.15,0);hand.add(th);th.add(vrCaps(.023,.04,fur));const th2=new THREE.Group();th2.position.z=-.04;th.add(th2);th2.add(vrCaps(.021,.032,fur));
+ m.userData={idx,mid,th,th2,fur,c:[0,0,0]};m.scale.setScalar(1.05);m.position.set(0,-.012,.02);g.add(m);XR.hm[h]=m}
+function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&s.gamepad,B=gp&&gp.buttons||[];const val=i=>B[i]?(B[i].pressed?1:B[i].value||0):0,tch=i=>B[i]&&(B[i].touched||B[i].pressed)?1:0;
+ // grip -> outer finger, trigger -> index finger, face buttons / stick touch -> thumb
+ const tg=[Math.max(val(1)),Math.max(val(0)),Math.max(tch(3),tch(4),tch(5),val(3),val(4),val(5))];const U=m.userData,k=Math.min(1,dt*22);for(let i=0;i<3;i++)U.c[i]+=(tg[i]-U.c[i])*k;
+ const [cm,ci,ct]=U.c;U.mid[0].rotation.x=-cm*1.15;U.mid[1].rotation.x=-cm*1.35;U.idx[0].rotation.x=-ci*1.15;U.idx[1].rotation.x=-ci*1.35;U.th.rotation.x=-ct*.75;U.th2.rotation.x=-ct*1.0;
+ XR.curlT[h]=Math.max(0,(XR.curlT[h]||0)-dt);const sq=XR.curlT[h]>0?1-XR.curlT[h]/.18:1;m.scale.set(1.05*(1+.1*(1-sq)),1.05*(1-.12*(1-sq)),1.05)}
 function vrStart(){XR.on=true;if(R.shadowMap.type!==THREE.PCFShadowMap){XR.st0=R.shadowMap.type;R.shadowMap.type=THREE.PCFShadowMap;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)})}try{closeMenu()}catch(_){}XR.tp0=sv.tp;sv.tp=0;XR.lastP=null;XR.vel.set(0,0,0);XR.held=[null,null];firing=false;try{document.exitPointerLock()}catch(_){}
  try{const l=R.xr.getSession().renderState.baseLayer;if(l&&'fixedFoveation' in l)l.fixedFoveation=1}catch(_){}try{const se=R.xr.getSession(),fr=se.supportedFrameRates;if(se.updateTargetFrameRate&&fr&&fr.length){const want=[...fr].filter(f=>f>=72).sort((a,b)=>a-b)[0];if(want)se.updateTargetFrameRate(want).catch(()=>{})}}catch(_){}
  $('ov').style.display='none';if(state==='menu'||state==='over')enterLobby();XR.recT=.35;XR.S=sv.vrS>1?sv.vrS:1.6;XR.F=sv.vrF>=0?+sv.vrF:0;vrRecenter();XR.cal=true;toast('No legs! Push the ground and walls with your hands to move and jump. Y = menu',6)}
@@ -2990,7 +2988,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=125;
+const BUILD=126;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
