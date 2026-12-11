@@ -2794,6 +2794,12 @@ function vrMirrorPass(){vrMirrorSetup();cam.updateMatrixWorld();vrHeadW(XHD);XR.
   R.setRenderTarget(rt);R.render(scene,MC)}
  R.setRenderTarget(null);R.xr.enabled=xe;vrMirrorPose(false,vm);hands.forEach((h,i)=>h.visible=hv[i]);PG.visible=pg;PV.g.visible=pv;[MP.visible,MPL.visible,MPR.visible]=mv}
 function vrMirrorWanted(){if(!MP)return false;vrMirrorEyes(true);XR.cam.getWorldQuaternion(XQ);XV.set(0,0,-1).applyQuaternion(XQ);return XV.z<.1}
+// Gorilla Tag style VR body: no legs, a round bean-shaped torso instead of a pointy one
+function vrGtBody(v,on){const u=v.g.userData;if(on&&!u.gtb){const t=v.torso,fm=t.children.find(o=>o.isMesh)&&t.children.find(o=>o.isMesh).material,sk=new THREE.MeshPhongMaterial({color:0x2f2926,specular:0x2a2420,shininess:22});const g=new THREE.Group();
+  const a=new THREE.Mesh(new THREE.SphereGeometry(.47,18,14),fm);a.position.set(0,-.02,-.01);a.scale.set(1.04,1.12,.88);a.castShadow=true;g.add(a);
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),sk);b.position.set(0,-.1,.3);b.scale.set(1.05,1.1,.36);g.add(b);
+  t.add(g);u.gtb=g}
+ if(u.gtb)u.gtb.visible=!!on;v.legs.forEach(l=>l.visible=!on)}
 // two-bone arm IK for VR avatars (bent elbows instead of stiff straight arms)
 const IKA=new THREE.Vector3(),IKB=new THREE.Vector3(),IKC=new THREE.Vector3(),IKD=new THREE.Vector3(),IKM=new THREE.Matrix4(),IKP=new THREE.Vector3(0,-.35,-1).normalize(),IKX=new THREE.Vector3(),IKY=new THREE.Vector3(),IKZ=new THREE.Vector3(),IKF=new THREE.Vector3();
 function apeIK(a,tw){const par=a.parent,el=a.userData.el;if(!par||!el)return;const A=.38,B=.4;const T=IKA.copy(tw);par.worldToLocal(T);T.sub(a.position);let d=T.length();if(d<1e-4)return;const dir=IKB.copy(T).multiplyScalar(1/d);d=Math.max(.12,Math.min(A+B-.002,d));
@@ -2801,14 +2807,14 @@ function apeIK(a,tw){const par=a.parent,el=a.userData.el;if(!par||!el)return;con
  const th=Math.PI-Math.acos(Math.max(-1,Math.min(1,(A*A+B*B-d*d)/(2*A*B))));const yL=IKY.copy(u).negate(),f=IKF.copy(dir).multiplyScalar(d).addScaledVector(u,-A);f.addScaledVector(u,-f.dot(u));
  let zL=f.lengthSq()>1e-8?IKZ.copy(f).normalize().negate():IKZ.crossVectors(ax,yL).normalize();const xL=IKX.crossVectors(yL,zL).normalize();zL=IKZ.crossVectors(xL,yL).normalize();IKM.makeBasis(xL,yL,zL);a.quaternion.setFromRotationMatrix(IKM);el.rotation.set(th,0,0)}
 // your own legless giant body, only for the lobby mirror while in VR
-function vrMirrorPose(on,sv0){const v=PV;if(!on){v.g.scale.setScalar(1);v.legs.forEach(l=>l.visible=true);v.g.position.copy(sv0.p);v.g.rotation.y=sv0.ry;sv0.ui.forEach(([o,vis])=>o.visible=vis);return}
+function vrMirrorPose(on,sv0){const v=PV;if(!on){v.g.scale.setScalar(1);vrGtBody(v,false);v.g.position.copy(sv0.p);v.g.rotation.y=sv0.ry;sv0.ui.forEach(([o,vis])=>o.visible=vis);return}
  const st={p:v.g.position.clone(),ry:v.g.rotation.y,ui:[XR.toast.m,XR.ip.m,XR.calP.m,XR.menu.m,XR.hud.m,XR.laser,XR.ptr].concat(VH.el?[VH.el.m]:[]).map(o=>[o,o.visible])};st.ui.forEach(([o])=>o.visible=false);vrHeadW(XHD);const hH=XHD.y-P.p.y,sc=Math.max(1.4,Math.min(2.4,hH/1.85));
- apeReset(v);v.g.scale.setScalar(sc);v.legs.forEach(l=>l.visible=true);v.g.position.set(XHD.x,Math.max(P.p.y,P.p.y+hH-1.8*sc),XHD.z);v.g.rotation.y=yaw+Math.PI;if(v.gun)v.gun.visible=false;v.g.updateMatrixWorld(true);
+ apeReset(v);v.g.scale.setScalar(sc);vrGtBody(v,true);v.g.position.set(XHD.x,P.p.y+hH-1.8*sc,XHD.z);v.g.rotation.y=yaw+Math.PI;if(v.gun)v.gun.visible=false;v.g.updateMatrixWorld(true);
  for(const [h,ai] of[[1,0],[0,1]]){const w=vrHandW(h,XH);if(w)apeIK(v.arms[ai],w)}v.hd.rotation.x=-pitch*.7;
  v.g.updateMatrixWorld(true);return st}
 // draw remote VR players as giants with arms that follow their real hands
-function vrRemotePose(e){const r=rem.get(e.peerId),q=r&&r.q,v=e.vis;if(!q||!Array.isArray(q.vr)){if(e.vrS){e.vrS=0;v.g.scale.setScalar(1);v.legs.forEach(l=>l.visible=true);if(e.gun&&e.gun.parent!==v.arms[1].userData.el)v.arms[1].userData.el.add(e.gun)}return}
- const sc=Math.max(1.4,Math.min(2.4,(+q.vr[0]||2.6)/1.85));e.vrS=sc;v.g.scale.setScalar(sc);v.legs.forEach(l=>l.visible=true);if(!Array.isArray(q.vs))v.g.position.y=Math.max(e.p.y,e.p.y+(+q.vr[0]||2.6)-1.8*sc);v.g.rotation.y=(e.ryaw||0)+Math.PI;
+function vrRemotePose(e){const r=rem.get(e.peerId),q=r&&r.q,v=e.vis;if(!q||!Array.isArray(q.vr)){if(e.vrS){e.vrS=0;v.g.scale.setScalar(1);vrGtBody(v,false);if(e.gun&&e.gun.parent!==v.arms[1].userData.el)v.arms[1].userData.el.add(e.gun)}return}
+ const sc=Math.max(1.4,Math.min(2.4,(+q.vr[0]||2.6)/1.85));e.vrS=sc;v.g.scale.setScalar(sc);vrGtBody(v,!Array.isArray(q.vs));if(!Array.isArray(q.vs))v.g.position.y=e.p.y+(+q.vr[0]||2.6)-1.8*sc;v.g.rotation.y=(e.ryaw||0)+Math.PI;
  if(e.gun&&e.gun.parent!==v.arms[0].userData.el)v.arms[0].userData.el.add(e.gun);
  v.g.updateMatrixWorld(true);
  for(const [hi,ai] of[[2,0],[1,1]]){const hp=q.vr[hi];if(!Array.isArray(hp))continue;apeIK(v.arms[ai],XV.set(e.p.x+hp[0],e.p.y+hp[1],e.p.z+hp[2]))}if(v.hd)v.hd.rotation.x=-(+q.pt||0)*.7;v.torso.rotation.x=0;
@@ -2973,7 +2979,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=123;
+const BUILD=124;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
