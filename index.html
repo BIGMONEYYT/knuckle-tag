@@ -2794,12 +2794,23 @@ function vrMirrorPass(){vrMirrorSetup();cam.updateMatrixWorld();vrHeadW(XHD);XR.
   R.setRenderTarget(rt);R.render(scene,MC)}
  R.setRenderTarget(null);R.xr.enabled=xe;vrMirrorPose(false,vm);hands.forEach((h,i)=>h.visible=hv[i]);PG.visible=pg;PV.g.visible=pv;[MP.visible,MPL.visible,MPR.visible]=mv}
 function vrMirrorWanted(){if(!MP)return false;vrMirrorEyes(true);XR.cam.getWorldQuaternion(XQ);XV.set(0,0,-1).applyQuaternion(XQ);return XV.z<.1}
-// Gorilla Tag style VR body: no legs, a round bean-shaped torso instead of a pointy one
-function vrGtBody(v,on){const u=v.g.userData;if(on&&!u.gtb){const t=v.torso,fm=t.children.find(o=>o.isMesh)&&t.children.find(o=>o.isMesh).material,sk=new THREE.MeshPhongMaterial({color:0x2f2926,specular:0x2a2420,shininess:22});const g=new THREE.Group();
-  const a=new THREE.Mesh(new THREE.SphereGeometry(.47,18,14),fm);a.position.set(0,-.02,-.01);a.scale.set(1.04,1.12,.88);a.castShadow=true;g.add(a);
-  const b=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),sk);b.position.set(0,-.1,.3);b.scale.set(1.05,1.1,.36);g.add(b);
-  t.add(g);u.gtb=g}
- if(u.gtb)u.gtb.visible=!!on;v.legs.forEach(l=>l.visible=!on)}
+// Gorilla Tag style VR body: smooth bean torso, long smooth arms, mitten hands, no legs, with the Knuckle head on top
+function vrCapY(r,len,mat){// smooth capsule hanging down -y from the origin
+ const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.96,len,18,1,true),mat);c.position.y=-len/2;g.add(c);const a=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),mat);g.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(r*.96,18,12),mat);b.position.y=-len;g.add(b);g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+function vrGtBuild(v){const u=v.g.userData,t=v.torso,fm=t.children.find(o=>o.isMesh).material;let sk=null;v.hd.traverse(o=>{if(o.isMesh&&!sk&&o.material!==fm&&o.material.color&&o.material.color.getHex()===0x2f2926)sk=o.material});sk=sk||new THREE.MeshPhongMaterial({color:0x2f2926,specular:0x2a2420,shininess:22});
+ const hide=[];for(const c of t.children)if(c.isMesh)hide.push(c);for(const a of v.arms){for(const c of a.children)if(c.isMesh)hide.push(c);const el=a.userData.el;for(const c of el.children)hide.push(c)}
+ const parts=[];const prof=[[0,-.5],[.2,-.48],[.31,-.42],[.38,-.3],[.405,-.12],[.4,.06],[.37,.24],[.31,.4],[.23,.52],[.13,.6],[0,.63]].map(([r,y])=>new THREE.Vector2(r,y));
+ const body=new THREE.Mesh(new THREE.LatheGeometry(prof,32),fm);body.scale.set(1,1,.86);body.castShadow=true;t.add(body);parts.push(body);
+ const belly=new THREE.Mesh(new THREE.SphereGeometry(.3,24,18),sk);belly.position.set(0,-.06,.27);belly.scale.set(.92,1.22,.3);t.add(belly);parts.push(belly);
+ const arms=[];for(const a of v.arms){const sh=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),fm);a.add(sh);const up=vrCapY(.1,.38,fm);a.add(up);const el=a.userData.el,lo=vrCapY(.093,.36,fm);el.add(lo);
+  const hand=new THREE.Group();hand.position.y=-.4;el.add(hand);const pm=new THREE.Mesh(new THREE.SphereGeometry(.088,16,12),fm);pm.scale.set(1.05,.85,.62);hand.add(pm);
+  for(let f=0;f<3;f++){const c=vrCapY(.024,.075,fm);c.position.set(-.042+f*.042,-.055,.0);c.rotation.z=(f-1)*.12;hand.add(c)}const th=vrCapY(.026,.06,fm);th.position.set((a.position.x<0?1:-1)*.07,-.01,.03);th.rotation.z=(a.position.x<0?1:-1)*.9;hand.add(th);
+  parts.push(sh,up,lo,hand);arms.push({a,p0:a.position.clone()})}
+ u.gt={parts,hide,arms,hp:v.hd.position.clone(),hs:v.hd.scale.clone()}}
+function vrGtBody(v,on){const u=v.g.userData;if(on&&!u.gt)vrGtBuild(v);const G=u.gt;v.legs.forEach(l=>l.visible=!on);if(!G)return;
+ for(const o of G.parts)o.visible=!!on;if(on){if(!u.gtOn){G.vis=G.hide.map(o=>o.visible);u.gtOn=1}for(const o of G.hide)o.visible=false}else if(u.gtOn){G.hide.forEach((o,i)=>o.visible=G.vis[i]);u.gtOn=0}
+ if(on){v.hd.position.set(0,.88,.06);v.hd.scale.setScalar(1.32);for(const {a} of G.arms)a.position.set(Math.sign(a.position.x||1)*.37,.4,0)}
+ else{v.hd.position.copy(G.hp);v.hd.scale.copy(G.hs);for(const {a,p0} of G.arms)a.position.copy(p0)}}
 // two-bone arm IK for VR avatars (bent elbows instead of stiff straight arms)
 const IKA=new THREE.Vector3(),IKB=new THREE.Vector3(),IKC=new THREE.Vector3(),IKD=new THREE.Vector3(),IKM=new THREE.Matrix4(),IKP=new THREE.Vector3(0,-.35,-1).normalize(),IKX=new THREE.Vector3(),IKY=new THREE.Vector3(),IKZ=new THREE.Vector3(),IKF=new THREE.Vector3();
 function apeIK(a,tw){const par=a.parent,el=a.userData.el;if(!par||!el)return;const A=.38,B=.4;const T=IKA.copy(tw);par.worldToLocal(T);T.sub(a.position);let d=T.length();if(d<1e-4)return;const dir=IKB.copy(T).multiplyScalar(1/d);d=Math.max(.12,Math.min(A+B-.002,d));
@@ -2979,7 +2990,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=124;
+const BUILD=125;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
