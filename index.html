@@ -2631,13 +2631,13 @@ function vrCaps(r,len,mat){// smooth capsule pointing along -z, starting at the 
  const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,14,1,true),mat);c.rotation.x=Math.PI/2;c.position.z=-len/2;g.add(c);const a=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),mat);g.add(a);const b=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),mat);b.position.z=-len;g.add(b);return g}
 function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}// Gorilla Tag style 3-finger hand: two big fingers + a thumb
  const sd=h===0?-1:1,ts=-sd,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
- const fur=new THREE.MeshPhongMaterial({color:fc,map:FURT,bumpMap:FURB,bumpScale:.04,specular:0x18120e,shininess:8});
+ const fur=new THREE.MeshPhongMaterial({color:fc,map:FURT,bumpMap:FURB,bumpScale:.04,specular:0x18120e,shininess:8}),smo=new THREE.MeshPhongMaterial({color:new THREE.Color(fc).multiplyScalar(.92),specular:0x2a2420,shininess:18});
  const hand=new THREE.Group();hand.rotation.set(-.35,0,sd*.12);m.add(hand);
- const palm=new THREE.Mesh(new THREE.SphereGeometry(.052,22,16),fur);palm.scale.set(1.06,.52,1.05);hand.add(palm);
+ const palm=new THREE.Mesh(new THREE.SphereGeometry(.052,22,16),smo);palm.scale.set(1.06,.52,1.05);hand.add(palm);
  const cuff=new THREE.Mesh(new THREE.SphereGeometry(.036,18,12),fur);cuff.scale.set(1,.85,1.1);cuff.position.z=.05;hand.add(cuff);
- const fin=(x,spl)=>{const b=new THREE.Group();b.position.set(x,.002,-.044);b.rotation.y=spl;hand.add(b);const s1=vrCaps(.024,.05,fur);s1.scale.x=1.12;b.add(s1);const t=new THREE.Group();t.position.z=-.05;b.add(t);const s2=vrCaps(.022,.046,fur);s2.scale.x=1.1;t.add(s2);return[b,t]};
+ const fin=(x,spl)=>{const b=new THREE.Group();b.position.set(x,.002,-.044);b.rotation.y=spl;hand.add(b);const s1=vrCaps(.022,.046,smo);s1.scale.set(1.3,.78,1);b.add(s1);const t=new THREE.Group();t.position.z=-.046;b.add(t);const s2=vrCaps(.02,.04,smo);s2.scale.set(1.28,.76,1);t.add(s2);return[b,t]};
  const idx=fin(ts*.025,-ts*.02),mid=fin(-ts*.025,ts*.02);
- const th=new THREE.Group();th.position.set(ts*.048,.006,-.006);th.rotation.set(.35,-ts*1.2,0,'YXZ');hand.add(th);th.add(vrCaps(.027,.058,fur));const th2=new THREE.Group();th2.position.z=-.058;th.add(th2);th2.add(vrCaps(.025,.05,fur));
+ const th=new THREE.Group();th.position.set(ts*.048,.006,-.006);th.rotation.set(.35,-ts*1.2,0,'YXZ');hand.add(th);{const c=vrCaps(.024,.05,smo);c.scale.set(1.2,.85,1);th.add(c)}const th2=new THREE.Group();th2.position.z=-.05;th.add(th2);{const c=vrCaps(.022,.042,smo);c.scale.set(1.18,.82,1);th2.add(c)}
  m.userData={idx,mid,th,th2,fur,c:[0,0,0]};m.scale.setScalar(1.05);m.position.set(0,-.012,.02);g.add(m);XR.hm[h]=m}
 function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&s.gamepad,B=gp&&gp.buttons||[];const val=i=>B[i]?(B[i].pressed?1:B[i].value||0):0,tch=i=>B[i]&&(B[i].touched||B[i].pressed)?1:0;
  // grip -> outer finger, trigger -> index finger, face buttons / stick touch -> thumb
@@ -2801,8 +2801,8 @@ function vrGtBuild(v){const u=v.g.userData,t=v.torso,fm=t.children.find(o=>o.isM
  const body=new THREE.Mesh(new THREE.LatheGeometry(prof,32),fm);body.scale.set(1,1,.86);body.castShadow=true;t.add(body);parts.push(body);
  const belly=new THREE.Mesh(new THREE.SphereGeometry(.3,24,18),sk);belly.position.set(0,-.06,.27);belly.scale.set(.92,1.22,.3);t.add(belly);parts.push(belly);
  const arms=[];for(const a of v.arms){const sh=new THREE.Mesh(new THREE.SphereGeometry(.15,18,14),fm);a.add(sh);const up=vrCapY(.14,.38,fm);a.add(up);const el=a.userData.el,lo=vrCapY(.128,.36,fm);el.add(lo);
-  const hand=new THREE.Group();hand.position.y=-.4;el.add(hand);const pm=new THREE.Mesh(new THREE.SphereGeometry(.12,18,14),fm);pm.scale.set(1.05,1,.62);pm.position.x=.04;hand.add(pm);
-  for(let f=0;f<2;f++){const c=vrCapY(.045,.21,fm);c.rotation.z=Math.PI;c.position.set(f?.1:.01,.06,0);hand.add(c)}const th=vrCapY(.045,.14,fm);th.rotation.z=Math.PI/2;th.position.set(.12,-.04,0);hand.add(th);
+  const hand=new THREE.Group();hand.position.y=-.4;el.add(hand);const hm2=u.hm2||(u.hm2=new THREE.MeshPhongMaterial({color:fm.color.clone().multiplyScalar(.92),specular:0x2a2420,shininess:18}));const pm=new THREE.Mesh(new THREE.SphereGeometry(.12,18,14),hm2);pm.scale.set(1.05,1,.62);pm.position.x=.04;hand.add(pm);
+  for(let f=0;f<2;f++){const c=vrCapY(.042,.19,hm2);c.scale.set(1.25,1,.75);c.rotation.z=Math.PI;c.position.set(f?.1:.005,.06,0);hand.add(c)}const th=vrCapY(.042,.13,hm2);th.scale.set(1.2,1,.78);th.rotation.z=Math.PI/2;th.position.set(.12,-.04,0);hand.add(th);
   parts.push(sh,up,lo,hand);arms.push({a,p0:a.position.clone(),hand})}
  u.gt={parts,hide,arms,hp:v.hd.position.clone(),hs:v.hd.scale.clone()}}
 // point the fingers up and the thumb out along the arm, like the reference Gorilla Tag pose
@@ -2821,7 +2821,7 @@ function apeIK(a,tw){const par=a.parent,el=a.userData.el;if(!par||!el)return;con
  let zL=f.lengthSq()>1e-8?IKZ.copy(f).normalize().negate():IKZ.crossVectors(ax,yL).normalize();const xL=IKX.crossVectors(yL,zL).normalize();zL=IKZ.crossVectors(xL,yL).normalize();IKM.makeBasis(xL,yL,zL);a.quaternion.setFromRotationMatrix(IKM);el.rotation.set(th,0,0)}
 // your own legless giant body, only for the lobby mirror while in VR
 function vrMirrorPose(on,sv0){const v=PV;if(!on){v.g.scale.setScalar(1);vrGtBody(v,false);v.g.position.copy(sv0.p);v.g.rotation.y=sv0.ry;sv0.ui.forEach(([o,vis])=>o.visible=vis);return}
- const st={p:v.g.position.clone(),ry:v.g.rotation.y,ui:[XR.toast.m,XR.ip.m,XR.calP.m,XR.menu.m,XR.hud.m,XR.laser,XR.ptr].concat(VH.el?[VH.el.m]:[]).map(o=>[o,o.visible])};st.ui.forEach(([o])=>o.visible=false);vrHeadW(XHD);const hH=XHD.y-P.p.y,sc=Math.max(1.4,Math.min(2.4,hH/1.85));
+ const st={p:v.g.position.clone(),ry:v.g.rotation.y,ui:[XR.toast.m,XR.ip.m,XR.calP.m,XR.menu.m,XR.hud.m,XR.laser,XR.ptr,XR.gun].concat(XR.hm.filter(Boolean)).concat(VH.el?[VH.el.m]:[]).map(o=>[o,o.visible])};st.ui.forEach(([o])=>o.visible=false);vrHeadW(XHD);const hH=XHD.y-P.p.y,sc=Math.max(1.4,Math.min(2.4,hH/1.85));
  apeReset(v);v.g.scale.setScalar(sc);vrGtBody(v,true);v.g.position.set(XHD.x,P.p.y+hH-1.8*sc,XHD.z);v.g.rotation.y=yaw+Math.PI;if(v.gun)v.gun.visible=false;v.g.updateMatrixWorld(true);
  for(const [h,ai] of[[1,0],[0,1]]){const w=vrHandW(h,XH);if(w)apeIK(v.arms[ai],w)}v.hd.rotation.x=-pitch*.7;vrGtHands(v);
  v.g.updateMatrixWorld(true);return st}
@@ -2892,10 +2892,14 @@ function xbBuild(){scene.updateMatrixWorld(true);const C=120,px=P.p.x,pz=P.p.z,c
  for(const o of cand){const p=XV.setFromMatrixPosition(o.matrixWorld),cx=Math.floor(p.x/C),cz=Math.floor(p.z/C),g=o.geometry;
   const parts=Array.isArray(o.material)?g.groups.map(gr=>[o.material[gr.materialIndex],gr.start,gr.count]):[[o.material,0,g.index?g.index.count:g.attributes.position.count]];
   for(const [m,st,ct] of parts){if(!m||ct<=0)continue;const k=xbKeyFor(o,m,cx,cz)+'|p'+XB.pn;let G=groups.get(k);if(!G){G={k,m,items:[],uv:!!(m.map||m.bumpMap||m.normalMap||m.alphaMap||m.emissiveMap||m.specularMap),col:!!m.vertexColors,cell:[cx,cz]};groups.set(k,G)}G.items.push([o,st,ct])}}
+ // an object is only merged if every one of its faces can be merged (a sign keeps its lettered face)
+ let bad=new Set(),again=true;while(again){again=false;for(const G of groups.values()){const ow=new Set(G.items.filter(x=>!bad.has(x[0])).map(x=>x[0]));if(ow.size<2)for(const o of ow){if(!bad.has(o)){bad.add(o);again=true}}}}
+ const need=new Map();for(const G of groups.values()){G.items=G.items.filter(x=>!bad.has(x[0]));for(const o of new Set(G.items.map(x=>x[0])))need.set(o,(need.get(o)||0)+1)}
+ for(const [o,n] of need){o.userData.xbNeed=n;o.userData.xbHave=0}
  for(const G of groups.values())if(new Set(G.items.map(x=>x[0])).size>=2)XB.q.push(G);XB.on=true}
 function xbFlush(){// merge a few groups per frame so there is never a long freeze
  const t0=performance.now();while(XB.q.length&&performance.now()-t0<2.5){const G=XB.q.shift();G.items=G.items.filter(([o])=>{const s=XB.snap.get(o);return s&&xbSame(o,s)&&!XB.dyn.has(o)});const owners=new Set(G.items.map(x=>x[0]));if(owners.size<2)continue;
-  const mesh=xbMerge(G);if(!mesh)continue;mesh.userData.xb=G.k;scene.add(mesh);XB.bat.set(G.k,{mesh,G});for(const o of owners){if(!o.userData.xbK){o.userData.xbK=new Set();o.userData.xbL=o.layers.mask;XB.mem.push(o)}o.userData.xbK.add(G.k);o.layers.mask=0}}}
+  const mesh=xbMerge(G);if(!mesh)continue;mesh.userData.xb=G.k;scene.add(mesh);XB.bat.set(G.k,{mesh,G});for(const o of owners){if(!o.userData.xbK){o.userData.xbK=new Set();o.userData.xbL=o.layers.mask;XB.mem.push(o)}o.userData.xbK.add(G.k);o.userData.xbHave=(o.userData.xbHave||0)+1;if(o.userData.xbHave>=(o.userData.xbNeed||1))o.layers.mask=0}}}
 // ---- VR: each monkey is ~60 little meshes. Meshes that sit still inside the same body part are merged per part
 // (the part still animates as one), which cuts draw calls for every player and bot a lot. Any change pulls them apart again.
 const XLP={sets:[],chk:0,t:0,done:new WeakSet()};
@@ -2992,7 +2996,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=128;
+const BUILD=129;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
