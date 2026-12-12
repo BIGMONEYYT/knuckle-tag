@@ -25,6 +25,7 @@ applyRot();addEventListener('resize',applyRot);addEventListener('orientationchan
 <meta name="theme-color" content="#16302b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{if(!/[?&](vr|flat)(=|&|$)/.test(location.search)&&/OculusBrowser|Quest/i.test(navigator.userAgent))location.replace(location.pathname+(location.search?location.search+"&vr":"?vr")+location.hash)}catch(e){}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="logo-180.png?v=2">
 <link rel="icon" href="logo-192.png?v=2">
 <style>
@@ -1054,12 +1055,20 @@ function brStart(){const T=BR;brClearDrops();brDoorsReset();T.myDr=[];T.myDeathD
  // humans at start
  let hum=1;for(const [k,rr] of rem){const q=rr.q;if(q&&T.id&&(q.brw===T.id||q.br===T.id))hum++}T.humans0=hum;T.nb=Math.max(0,Math.min(BRB.length,brTot()-hum));if(T.duoC)T.duoC.g.visible=false;
  BRB.forEach((b,i)=>{b.off=i>=T.nb;b.dead=false;b.hp=100;b.sh=0;b.wk=null;b.mini=0;b.med=0;b.ph=1;b.dropT=2+r()*13;b.vis.g.visible=false;b.dy=0;b.vis.g.scale.setScalar(1);b.vis.g.rotation.set(0,0,0);b.fcd=1;b.tgt=null;b.goal=null;b.lg=null;b.wr=0;b.kn=false;b.rlT=0;b.rlC=0;b.rlNet=0;b.rvT=0;b.sn=0;b.lsn=0;b.kc='';b.chK=0;b.stT=0;b.useT=0;b.nb=null;b.tx=undefined;if(!b.ch)b.ch=mkChute('#'+BR_COLS[i].toString(16).padStart(6,'0'),'#ffffff');b.ch.on=false;b.ch.f=0;b.ch.g.visible=false});
- brTeams(null);T.bus.visible=true;T.storm.visible=true;snd('win');wt=0;brBanner('JUMP OFF THE BUS!','Press JUMP (Space) to drop',2.8);lastNet=1}
+ brTeams(null);T.bus.visible=true;T.storm.visible=true;snd('win');wt=0;
+ // VR: no bus ride / skydive (it dropped you on the beach at the edge of the map). Start on the ground in the middle of the island (Knuckle Town).
+ if(XR.on){const sp=brSafeSpot(BRX,0,30,null,1.1,3.6*Math.max(1,XR.S/1.6))||{x:BRX,y:0,z:0};T.myPh=0;P.p.set(sp.x,sp.y,sp.z);P.v.set(0,0,0);P.grounded=true;XR.vel.set(0,0,0);XR.stuck=[false,false];XR.hist=[];XR.contact=false;brBanner('KNUCKLE ROYALE!','You start in Knuckle Town. Open chests (GRIP) for loot!',3.2);lastNet=1;return}
+ brBanner('JUMP OFF THE BUS!','Press JUMP (Space) to drop',2.8);lastNet=1}
 function brTeams(tm){const T=BR,me=myPeer==null?'me':String(myPeer);if(!tm){const hs=[{id:me,tp:String(T.partner||'')}];for(const [k,r] of rem){const q=r.q;if(q&&T.id&&(q.brw===T.id||q.br===T.id))hs.push({id:String(k),tp:String(q.tmP||'')})}hs.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);const p={},b=[];let t=0;
   if(T.mode===2){for(const h of hs){if(p[h.id]!==undefined)continue;const o=h.tp&&hs.find(x=>x.id===h.tp&&x.tp===h.id);if(o&&p[o.id]===undefined){p[h.id]=p[o.id]=t++}}const left=hs.filter(h=>p[h.id]===undefined);for(let i=0;i<left.length;i+=2){p[left[i].id]=t;if(left[i+1])p[left[i+1].id]=t;t++}let k=0;if(left.length%2===1){b.push(t-1);k=1}for(let i=k;i<T.nb;i++)b.push(t+Math.floor((i-k)/2))}
   else{for(const h of hs)p[h.id]=t++;for(let i=0;i<T.nb;i++)b.push(t++)}tm={p,b}}
  T.tmap=tm;P.team=tm.p[me];for(const [k,r] of rem)r.e.team=tm.p[String(k)];BRB.forEach((bb,i)=>{bb.team=tm.b[i]!==undefined?tm.b[i]:1000+i})}
 function brBanner(a,b,s){const e=$('brb');e.innerHTML='<b>'+a+'</b>'+(b?'<span>'+b+'</span>':'');e.style.opacity=1;BR.banT=s||2.5}
+// open ground near (cx,cz): flat floor (ground or a low slab), nothing (walls, buildings, props) in the body's space; null if none found
+function brSafeSpot(cx,cz,rmax,rnd,clr,hgt){rnd=rnd||Math.random;clr=clr||.9;hgt=hgt||3.4;for(let k=0;k<160;k++){const rr=k?Math.min(rmax,2+k*.35)*Math.sqrt(rnd()):0,a=rnd()*6.283,x=cx+Math.cos(a)*rr,z=cz+Math.sin(a)*rr;let y=0,ok=true;
+ const L=bxNear(x,z).concat(BXG.big);for(const b of L){if(Math.abs(x-b.x)>=b.hw+clr||Math.abs(z-b.z)>=b.hd+clr)continue;const top=b.y+b.hh;if(top<=.45&&b.hh<1.2)y=Math.max(y,top)}
+ for(const b of L){if(Math.abs(x-b.x)>=b.hw+clr||Math.abs(z-b.z)>=b.hd+clr)continue;const top=b.y+b.hh,bot=b.y-b.hh;if(top<=y+.01)continue;if(bot<y+hgt){ok=false;break}}
+ if(ok)return{x,y,z}}return null}
 function brDrop(){if(BR.myPh!==1)return;BR.noAuto=false;const bp=busPos(BR.t);P.p.set(bp.x,bp.y-3,bp.z);P.v.set(BR.busD.x*8,-2,BR.busD.z*8);BR.myPh=2;BR.banT=Math.min(BR.banT||0,.01);snd('throw');noise(.5,.2,600);lastNet=1;toast('Skydiving! Steer to your landing spot. JUMP opens the parachute',3)}
 function brAir(){return BR.on&&(BR.myPh===1||BR.myPh===2||BR.myPh===3)}
 function brFly(dt){const T=BR;if(T.myPh===1){const bp=busPos(T.t);P.p.set(bp.x,bp.y-1.5,bp.z);P.v.set(0,0,0);P.grounded=false;return}
@@ -2052,7 +2061,7 @@ function tdClear(){if(!TD.base)return;TD.on=false;TD.base.g.visible=false;for(co
 function tdStart(){tdInit();tdClear();TD.on=true;TD.base.g.visible=true;TD.hp=100;TD.scrap=60;TD.wave=0;TD.state='build';TD.t=15;TD.toSpawn=[];TD.kills=0;time=99999;
  BOTS.forEach(b=>{setIt(b,false);b.off=true;b.vis.g.visible=false});setIt(P,false);
  P.p.set(TD.bx,0,TD.bz+5);P.v.set(0,0,0);yaw=0;pitch=0;$('gn').style.display='flex';$('tg').textContent='PUNCH';
- toast('Defense: build towers with BUILD, punch with PUNCH. Protect the crystal!',4)}
+ toast(XR.on?'Defense: LEFT TRIGGER builds towers, RIGHT TRIGGER punches. Protect the crystal!':'Defense: build towers with BUILD, punch with PUNCH. Protect the crystal!',4)}
 function tdNear(){let b=null,bd=2.4;for(const t of TD.tw)if(t.on){const d=Math.hypot(t.x-P.p.x,t.z-P.p.z);if(d<bd){bd=d;b=t}}return b}
 function tdBuild(){if(state!=='play'||mode!=='td'||paused||P.dead)return;const nt=tdNear();
  if(nt){if(nt.lvl>=3){toast('Tower is max level',1);return}const c=TUP[nt.lvl];if(TD.scrap<c){toast('Need '+c+' scrap to upgrade',1.2);return}TD.scrap-=c;nt.lvl++;tdLook(nt);snd('build');toast('Tower upgraded to level '+nt.lvl,1);return}
@@ -2657,7 +2666,7 @@ function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&
  XR.curlT[h]=Math.max(0,(XR.curlT[h]||0)-dt);const sq=XR.curlT[h]>0?1-XR.curlT[h]/.18:1;m.scale.set(1.05*(1+.1*(1-sq)),1.05*(1-.12*(1-sq)),1.05)}
 function vrStart(){XR.on=true;if(R.shadowMap.type!==THREE.PCFShadowMap){XR.st0=R.shadowMap.type;R.shadowMap.type=THREE.PCFShadowMap;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)})}try{closeMenu()}catch(_){}XR.tp0=sv.tp;sv.tp=0;XR.lastP=null;XR.vel.set(0,0,0);XR.held=[null,null];firing=false;try{document.exitPointerLock()}catch(_){}
  try{const l=R.xr.getSession().renderState.baseLayer;if(l&&'fixedFoveation' in l)l.fixedFoveation=1}catch(_){}try{const se=R.xr.getSession(),fr=se.supportedFrameRates;if(se.updateTargetFrameRate&&fr&&fr.length){const want=[...fr].filter(f=>f>=72).sort((a,b)=>a-b)[0];if(want)se.updateTargetFrameRate(want).catch(()=>{})}}catch(_){}
- $('ov').style.display='none';if(state==='menu'||state==='over')enterLobby();XR.recT=.35;XR.S=sv.vrS>1?sv.vrS:1.6;XR.F=sv.vrF>=0?+sv.vrF:0;vrRecenter();XR.cal=true;toast('No legs! Push the ground and walls with your hands to move and jump. Y = menu',6)}
+ $('ov').style.display='none';if(state==='rr')try{rrLeave()}catch(_){}if(state==='menu'||state==='over')enterLobby();XR.recT=.35;XR.S=sv.vrS>1?sv.vrS:1.6;XR.F=sv.vrF>=0?+sv.vrF:0;vrRecenter();XR.cal=true;toast('No legs! Push the ground and walls with your hands to move and jump. Y = menu',6)}
 function vrEnd(){XR.on=false;try{xzClear()}catch(_){}if(XR.st0!==undefined){R.shadowMap.type=XR.st0;delete XR.st0;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)})}try{xfClear()}catch(_){}try{xlpClear()}catch(_){}try{vrMirrorEyes(false)}catch(_){}try{xbClear()}catch(_){}XR.cal=false;if(XR.calP)XR.calP.m.visible=false;sv.tp=XR.tp0||0;jx=jy=0;firing=false;try{sun.castShadow=true}catch(_){}XR.menuOn=false;if(XR.menu)XR.menu.m.visible=false;resize()}
 function vrEnter(){if(!navigator.xr){$('msg').textContent='VR needs a WebXR browser. Open this link in the Meta Quest Browser on your Quest 3 or 3S.';return}
  if(state==='menu'){$('go').click();if(state==='menu')return}
@@ -2683,9 +2692,21 @@ const XPEN=new THREE.Vector3(),XACC=new THREE.Vector3(),XH=new THREE.Vector3(),X
 function vrMove(dt){const rig=XR.rig,S=XR.S,r=.07*S;dt=Math.min(dt,.05);
  XR.vel.y-=15.5*dt;rig.position.addScaledVector(XR.vel,dt);rig.updateMatrixWorld(true);
  XACC.set(0,0,0);let n=0;
- for(let h=0;h<2;h++){const w=vrHandW(h,XH);if(!w){XR.stuck[h]=false;continue}const an=XR.anc[h];if(XR.stuck[h]){// hand stays planted until you lift it off the surface
-  const pen=vrPen(w,r+.02*S,XPEN);if(pen&&w.distanceTo(an)<.6*S&&an.distanceTo(vrHeadW(XHD))<1.3*S){XACC.add(XV2.subVectors(an,w));n++;continue}XR.stuck[h]=false}
- if(vrPen(w,r,XPEN)){an.copy(w).add(XPEN);XACC.add(XPEN);n++;if(!XR.stuck[h]){XR.stuck[h]=true;XR.curlT[h]=.18;if(XR.src[h]&&XR.src[h].gamepad&&XR.src[h].gamepad.hapticActuators&&XR.src[h].gamepad.hapticActuators[0])try{XR.src[h].gamepad.hapticActuators[0].pulse(.35,25)}catch(_){}}}else XR.stuck[h]=false}
+ // A hand only grips while it is pressing into a surface (no pull-back when you lift it: lifting releases right away).
+ // While gripping, the hand holds its spot ALONG the surface (that is what moves you), slides a little, and slips if dragged very fast.
+ const skin=.006*S,slipV=5.5*S*dt;
+ for(let h=0;h<2;h++){const w=vrHandW(h,XH);if(!w){XR.stuck[h]=false;continue}const an=XR.anc[h],was=XR.stuck[h];
+  // contact test: a gripping hand keeps contact within a tiny skin so it does not flicker on/off when resting on the ground
+  if(w.distanceTo(vrHeadW(XHD))>1.3*S||!vrPen(w,was?r+skin:r,XPEN)){XR.stuck[h]=false;continue}
+  // normal push: only the part that is really inside the surface
+  const pl=XPEN.length();let nx=0,ny=1,nz=0;if(pl>1e-6){nx=XPEN.x/pl;ny=XPEN.y/pl;nz=XPEN.z/pl}const push=Math.max(0,pl-(was?skin:0));XV2.set(nx*push,ny*push,nz*push);
+  if(was){// tangential friction: pull the body so the hand stays where it gripped (along the surface only, never into/away from it)
+   XV.subVectors(an,w);const dn=XV.x*nx+XV.y*ny+XV.z*nz;XV.x-=nx*dn;XV.y-=ny*dn;XV.z-=nz*dn;
+   XV.multiplyScalar(.97);// hands slide a tiny bit instead of being glued
+   const L=XV.length();if(L>slipV)XV.multiplyScalar(slipV/L);// dragged sideways too fast: the hand slips
+   XV2.add(XV)}
+  else{XR.curlT[h]=.18;vrBuzz(h,.35,25)}
+  XR.stuck[h]=true;an.copy(w).add(XV2);XACC.add(XV2);n++}
  const wasC=XR.contact;XR.contact=n>0;
  if(n){XACC.multiplyScalar(1/n);if(P.kn){XACC.x*=.35;XACC.z*=.35}rig.position.add(XACC);if(XACC.y>0&&XR.vel.y<0)XR.vel.y=0;
   const dl=XACC.length();if(dl>1e-5){const k=XACC.dot(XR.vel)/dl;if(k<0)XR.vel.addScaledVector(XACC,-k/dl)}}
@@ -2694,9 +2715,13 @@ function vrMove(dt){const rig=XR.rig,S=XR.S,r=.07*S;dt=Math.min(dt,.05);
  if(XR.grounded&&XR.vel.y<0)XR.vel.y=0;
  // stick walking (optional) and ground friction
  if(n||XR.grounded){const f=Math.max(0,1-(n?14:7)*dt);XR.vel.x*=f;XR.vel.z*=f;if(n)XR.vel.y*=f}
- // momentum from arm swings: release keeps the speed your hands pushed you with
- rig.updateMatrixWorld(true);XR.hist.push([tt,rig.position.x,rig.position.y,rig.position.z,n>0]);while(XR.hist.length>5)XR.hist.shift();
- if(wasC&&!n&&XR.hist.length>3){const a=XR.hist[0],b=XR.hist[XR.hist.length-1],T=b[0]-a[0];if(T>.01){XV.set((b[1]-a[1])/T,(b[2]-a[2])/T,(b[3]-a[3])/T);XV.multiplyScalar(1.22);const L=XV.length(),mxs=P.kn?2.5:11.5;if(L>mxs)XV.multiplyScalar(mxs/L);if(L>.8)XR.vel.copy(XV)}}
+ // momentum from arm swings: on release keep the average speed your hands pushed you with over the last few contact frames (capped)
+ rig.updateMatrixWorld(true);XR.hist.push([tt,rig.position.x,rig.position.y,rig.position.z,n>0]);while(XR.hist.length>7)XR.hist.shift();
+ if(wasC&&!n){const H=XR.hist;let j=H.length-2;while(j>0&&H[j-1][4])j--;const a=H[j],b=H[H.length-2];const T=b?b[0]-a[0]:0;
+  if(b&&b[4]&&T>.01){XV.set((b[1]-a[1])/T,(b[2]-a[2])/T,(b[3]-a[3])/T);XV.multiplyScalar(1.1);const L=XV.length(),mxs=P.kn?2.5:Math.min(12,6.5*S);if(L>mxs)XV.multiplyScalar(mxs/L);if(L>.8)XR.vel.copy(XV)}}
+ // the grip point is where the hand really ended up this frame (after both hands were averaged and the body hit walls),
+ // so a hand never builds up stretch that pins you or yanks you later
+ for(let h=0;h<2;h++)if(XR.stuck[h]){const w=vrHandW(h,XH);if(w)XR.anc[h].copy(w)}
  // wall/edge clamps from the map bounds
  vrHeadW(XHD);P.p.set(XHD.x,rig.position.y+XR.F*S,XHD.z);P.v.copy(XR.vel);P.grounded=XR.grounded||n>0;(XR.lastP||(XR.lastP=new THREE.Vector3())).copy(P.p);
  // tag with your hands when you are IT
@@ -2738,7 +2763,7 @@ function vrInput(dt){const rig=XR.rig;if(XR.cal){XR.calP.m.visible=true;const a=
  // look direction comes from your head
  XR.cam.getWorldQuaternion(XQ);XV.set(0,0,-1).applyQuaternion(XQ);yaw=Math.atan2(-XV.x,-XV.z);pitch=Math.asin(Math.max(-1,Math.min(1,XV.y)));
  const menu=vrMenuTick();
- if(menu){if(vrDown(1,0)&&XR.hov>=0){const it=XR.menuIt[XR.hov];snd('ui');vrBuzz(1,.4,30);if(!it.keep)XR.menuOn=false;try{it.f()}catch(e){console.log(e)}XR.menu.key=''}vrDown(1,1);if(vrDown(0,5))XR.menuOn=!XR.menuOn;vrDown(1,5);firing=false;jx=jy=0;return}
+ if(menu){if(vrDown(1,0)&&XR.hov>=0){const it=XR.menuIt[XR.hov];snd('ui');vrBuzz(1,.4,30);if(!it.keep)XR.menuOn=false;try{it.f()}catch(e){console.log(e)}XR.menu.key=''}vrDown(1,1);if(vrDown(0,5))XR.menuOn=!XR.menuOn;vrDown(1,5);vrDown(0,0);vrDown(0,1);vrDown(0,4);vrDown(1,4);firing=false;jx=jy=0;return}
  if(vrDown(0,5)){XR.menuOn=true;snd('ui')}
  // sticks
  const sx=vrAx(1,2);if(Math.abs(sx)>.7){if(XR.turnArm){XR.turnArm=false;vrSnap(-Math.sign(sx)*XR.snap*Math.PI/180)}}else if(Math.abs(sx)<.3)XR.turnArm=true;
@@ -2746,7 +2771,7 @@ function vrInput(dt){const rig=XR.rig;if(XR.cal){XR.calP.m.visible=true;const a=
  // right trigger: shoot / use / swing (same as a mouse click)
  const pvp=mode==='pvp'&&state==='play';if(vrDown(1,0)){if(pvp){firing=true;tag(true)}else tag(true)}if(!vrBtn(1,0))firing=false;
  // left trigger: grenade
- if(vrDown(0,0)&&pvp)throwG();
+ if(vrDown(0,0)){if(pvp)throwG();else if(mode==='td'&&state==='play')tdBuild()}
  // grips: grab players, otherwise interact (chests, doors, cars, revive, computer)
  for(let h=0;h<2;h++){if(vrDown(h,1)){if(state==='lobby')tag();else if(BR.on)brTryInteract();else if(state==='play'&&mode==='pvp'&&VM.me)vhExit()}}
  // A: jump / drop from bus / parachute   B: reload or roll   X: switch item
@@ -2757,7 +2782,9 @@ function vrInput(dt){const rig=XR.rig;if(XR.cal){XR.calP.m.visible=true;const a=
  for(let h=0;h<2;h++){const w=vrHandW(h,XH);if(w){if(dt>0)XR.hv[h].subVectors(w,XR.hp[h]).multiplyScalar(1/dt).clampLength(0,30);XR.hp[h].copy(w)}}}
 function vrPost(dt){const rig=XR.rig;
  if(!vrFree()){// carried by the game (car seat, bus, parachute, menus): keep your head over the player position
-  let tx=P.p.x,ty=P.p.y,tz=P.p.z;if(BR.on&&BR.myPh===1&&BR.bus){const b=BR.bus;if(XR.busTop===undefined){let best=null,bv=0;b.updateMatrixWorld(true);const by=b.getWorldPosition(new THREE.Vector3()).y;b.traverse(o=>{if(!o.isMesh)return;const bb=new THREE.Box3().setFromObject(o),cy=(bb.min.y+bb.max.y)/2;if(Math.abs(cy-by)>3.5)return;const sz=bb.getSize(XV),v=sz.x*sz.z;if(v>bv){bv=v;best=bb}});const bp=b.getWorldPosition(XV2);XR.busTop=best?best.max.y-bp.y:2.5}const bp=b.getWorldPosition(XV2);tx=bp.x;ty=bp.y+XR.busTop;tz=bp.z}
+  let tx=P.p.x,ty=P.p.y,tz=P.p.z;if(BR.on&&P.dead&&BR.spec){// duos: spectate your teammate (float a few meters behind them) instead of staying stuck at your death spot
+   const m=brMateEnt(true);if(m){tx=m.p.x+Math.sin(XR.ryaw)*4;ty=m.p.y+1;tz=m.p.z+Math.cos(XR.ryaw)*4}}
+  else if(BR.on&&BR.myPh===1&&BR.bus){const b=BR.bus;if(XR.busTop===undefined){let best=null,bv=0;b.updateMatrixWorld(true);const by=b.getWorldPosition(new THREE.Vector3()).y;b.traverse(o=>{if(!o.isMesh)return;const bb=new THREE.Box3().setFromObject(o),cy=(bb.min.y+bb.max.y)/2;if(Math.abs(cy-by)>3.5)return;const sz=bb.getSize(XV),v=sz.x*sz.z;if(v>bv){bv=v;best=bb}});const bp=b.getWorldPosition(XV2);XR.busTop=best?best.max.y-bp.y:2.5}const bp=b.getWorldPosition(XV2);tx=bp.x;ty=bp.y+XR.busTop;tz=bp.z}
   const h=vrHeadLocal(),c=Math.cos(XR.ryaw),s=Math.sin(XR.ryaw),hx=h.x*XR.S,hz=h.z*XR.S;rig.position.set(tx-(hx*c+hz*s),ty-XR.F*XR.S,tz-(-hx*s+hz*c));(XR.lastP||(XR.lastP=new THREE.Vector3())).copy(P.p)}
  rig.updateMatrixWorld(true);if(XR.calP)XR.calP.m.visible=XR.cal;
  hands.forEach(h=>h.visible=false);PG.visible=false;if(typeof PKG!=='undefined')PKG.visible=false;if(BR.fpg)BR.fpg.visible=false;if(BR.itm)BR.itm.visible=false;PV.g.visible=false;
@@ -2849,11 +2876,11 @@ const VH={el:null,t:0,img:new Map(),skip:new Set(['c','vig','dm','xh','scp','stm
 function vhCol(s){if(!s||s==='transparent'||/rgba\([^)]*,\s*0\)/.test(s))return null;return s}
 function vhGrad(q,bgi,x,y,w,h){const cols=bgi.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}/g);if(!cols||!cols.length)return null;const g=q.createLinearGradient(x,y,/to right|90deg/.test(bgi)?x+w:x,/to right|90deg/.test(bgi)?y:y+h);cols.forEach((c,i)=>{try{g.addColorStop(cols.length===1?0:i/(cols.length-1),c)}catch(_){}});return g}
 function vhRR(q,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));q.beginPath();if(q.roundRect)q.roundRect(x,y,w,h,r);else q.rect(x,y,w,h)}
-const VHRE=[[/Press JUMP \(Space\)/gi,'Press A'],[/JUMP opens/g,'A opens'],[/\bF or E\b/g,'GRIP'],[/\(Space\)/g,'(A)']];
+const VHRE=[[/Press JUMP \(Space\)/gi,'Press A'],[/JUMP opens/g,'A opens'],[/\bF or E\b/g,'GRIP'],[/\(Space\)/g,'(A)'],[/Press JUMP\b/g,'Press A']];
 function vhTxt(t){for(const [a,b] of VHRE)t=t.replace(a,b);return t}
 function vhSvg(el,color){const key=el.outerHTML+color;let im=VH.img.get(key);if(im)return im.complete&&im.naturalWidth?im:null;im=new Image();VH.img.set(key,im);if(VH.img.size>300)VH.img.clear();
  const x=el.outerHTML.replace(/currentColor/g,color).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);return null}
-function vhPaint(q,el,k,op){const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;const o=op*(+cs.opacity);if(o<=.01)return;const r=el.getBoundingClientRect();if(r.width<=0&&r.height<=0&&!el.children.length)return;
+function vhPaint(q,el,k,op){const cs=getComputedStyle(el);if(VH.fq&&el!==VH.fr&&cs.position==='fixed'){VH.fq.push([el,op,1.3]);return}/* fixed-position children (e.g. the centred 'Press JUMP' line in the Royale stats) are drawn as their own pieces, not moved with their parent's corner */if(cs.display==='none'||cs.visibility==='hidden')return;const o=op*(+cs.opacity);if(o<=.01)return;const r=el.getBoundingClientRect();if(r.width<=0&&r.height<=0&&!el.children.length)return;
  const x=r.left*k,y=r.top*k,w=r.width*k,h=r.height*k,tag=el.tagName;q.globalAlpha=o;const br=parseFloat(cs.borderTopLeftRadius)*k||0;
  const bg=vhCol(cs.backgroundColor),bgi=cs.backgroundImage&&cs.backgroundImage!=='none'?cs.backgroundImage:null;
  if(bg||bgi){vhRR(q,x,y,w,h,br);if(bg){q.fillStyle=bg;q.fill()}if(bgi&&/gradient/.test(bgi)){const g=vhGrad(q,bgi,x,y,w,h);if(g){q.fillStyle=g;q.fill()}}}
@@ -2863,10 +2890,11 @@ function vhPaint(q,el,k,op){const cs=getComputedStyle(el);if(cs.display==='none'
  if(tag==='svg'||tag==='SVG'){const im=vhSvg(el,cs.color);if(im)try{q.drawImage(im,x,y,w,h)}catch(_){}return}
  const ov=cs.overflow==='hidden';if(ov){q.save();vhRR(q,x,y,w,h,br);q.clip()}
  for(const n of el.childNodes){if(n.nodeType===3){let t=n.textContent;if(!t||!t.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);const rs=rg.getClientRects();if(!rs.length)continue;
-   const fs=parseFloat(cs.fontSize)*k;q.font=cs.fontStyle+' '+cs.fontWeight+' '+fs+'px '+cs.fontFamily;if(cs.textTransform==='uppercase')t=t.toUpperCase();t=vhTxt(t.replace(/\s+/g,' ').trim());
+   const fs=parseFloat(cs.fontSize)*k;q.font=cs.fontStyle+' '+cs.fontWeight+' '+fs+'px '+cs.fontFamily;if(cs.textTransform==='uppercase')t=t.toUpperCase();const t1=t.replace(/\s+/g,' ').trim();t=vhTxt(t1);
    const tr=rs[0],L=rs.length===1?[[t,tr]]:(()=>{const ws=t.split(' '),out=[];let wi=0;for(const rr of rs){let line='';while(wi<ws.length){const nl=line?line+' '+ws[wi]:ws[wi];if(line&&q.measureText(nl).width>rr.width*k*1.04)break;line=nl;wi++}out.push([line,rr])}if(wi<ws.length&&out.length)out[out.length-1][0]+=' '+ws.slice(wi).join(' ');return out})();
    q.textBaseline='middle';q.textAlign='left';const sw=parseFloat(cs.webkitTextStrokeWidth)||0,sh=cs.textShadow&&cs.textShadow!=='none';
-   for(const [s2,rr] of L){const tx=rr.left*k,ty=(rr.top+rr.height/2)*k;if(sh){q.shadowColor='rgba(0,0,0,.85)';q.shadowBlur=3*k;q.shadowOffsetY=1.5*k}if(sw>0){q.lineWidth=sw*2*k;q.strokeStyle=vhCol(cs.webkitTextStrokeColor)||'#000';q.lineJoin='round';q.strokeText(s2,tx,ty)}q.fillStyle=cs.color;q.fillText(s2,tx,ty);q.shadowColor='transparent';q.shadowBlur=0;q.shadowOffsetY=0}}
+   const mid=L.length===1&&t!==t1&&Math.abs(tr.left+tr.width/2-(r.left+r.width/2))<3;q.textAlign=mid?'center':'left';/* a centred line whose text was swapped for VR words (shorter) stays centred */
+   for(const [s2,rr] of L){const tx=(mid?rr.left+rr.width/2:rr.left)*k,ty=(rr.top+rr.height/2)*k;if(sh){q.shadowColor='rgba(0,0,0,.85)';q.shadowBlur=3*k;q.shadowOffsetY=1.5*k}if(sw>0){q.lineWidth=sw*2*k;q.strokeStyle=vhCol(cs.webkitTextStrokeColor)||'#000';q.lineJoin='round';q.strokeText(s2,tx,ty)}q.fillStyle=cs.color;q.fillText(s2,tx,ty);q.shadowColor='transparent';q.shadowBlur=0;q.shadowOffsetY=0}}
   else if(n.nodeType===1)vhPaint(q,n,k,o)}
  if(ov)q.restore();q.globalAlpha=op}
 function vrHudInit(){if(VH.el)return;const c=document.createElement('canvas');c.width=1280;c.height=720;const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
@@ -2874,12 +2902,16 @@ function vrHudInit(){if(VH.el)return;const c=document.createElement('canvas');c.
 function vrHudTick(dt){vrHudInit();const E=VH.el;E.m.visible=XR.on&&(state==='play'||state==='lobby');if(!E.m.visible)return;
  if(!E.b){E.b=document.createElement('canvas');E.bq=E.b.getContext('2d');E.job=null}
  const W0=Math.max(320,innerWidth),H0=Math.max(240,innerHeight),asp=Math.max(1.2,Math.min(2.4,W0/H0)),CW=1152,CH=Math.round(CW/asp);
- if(!E.job){VH.t-=dt;if(VH.t>0)return;VH.t=.11;const roots=[];for(const el of document.body.children){if(VH.skip.has(el.id)||el.tagName==='SCRIPT'||el.tagName==='STYLE')continue;roots.push(el)}
+ if(!E.job){VH.t-=dt;if(VH.t>0)return;VH.t=.11;const roots=[];
+  // a full-width bar (like #hud: status text left, timer right) is split into its children, so each piece is enlarged around its own corner instead of the screen centre (which pushed them off the panel edges)
+  const add=(el,op,dp,ee)=>{if(dp<3&&el.children.length){const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;const r=el.getBoundingClientRect();
+    if(r.width>W0*.7&&r.height<H0*.5&&!vhCol(cs.backgroundColor)&&cs.backgroundImage==='none'&&!(parseFloat(cs.borderTopWidth)>0)&&![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){let sw=0;for(const c of el.children)sw+=c.getBoundingClientRect().width;const e2=Math.max(1,Math.min(ee,(r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))*.96/Math.max(1,sw)));for(const c of el.children)add(c,op*(+cs.opacity),dp+1,e2);return}}roots.push([el,op,ee])};
+  for(const el of document.body.children){if(VH.skip.has(el.id)||el.tagName==='SCRIPT'||el.tagName==='STYLE')continue;add(el,1,0,1.3)}
   if(E.b.width!==CW||E.b.height!==CH){E.b.width=CW;E.b.height=CH}const q=E.bq;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,CW,CH);E.job={roots,i:0,k:CW/W0,CW,CH,W0,H0,asp}}
  const J=E.job,q=E.bq,k=J.k,t0=performance.now();
- while(J.i<J.roots.length&&performance.now()-t0<.8){const el=J.roots[J.i++];q.setTransform(1,0,0,1,0,0);q.translate(J.CW*.035,J.CH*.045);q.scale(.93,.91*(J.CH/(J.H0*k)));
-  try{const r=el.getBoundingClientRect();if(r.width<=0&&r.height<=0){vhPaint(q,el,k,1);continue}const cx=r.left+r.width/2,cy=r.top+r.height/2,ax=Math.abs(cx-J.W0/2)<J.W0*.12?cx:cx<J.W0/2?r.left:r.right,ay=Math.abs(cy-J.H0/2)<J.H0*.12?cy:cy<J.H0/2?r.top:r.bottom,EE=1.3;q.translate(ax*k,ay*k);q.scale(EE,EE);q.translate(-ax*k,-ay*k);vhPaint(q,el,k,1)}catch(_){}}
- if(J.i<J.roots.length)return;E.job=null;
+ while(J.i<J.roots.length&&performance.now()-t0<.8){const [el,eo,EE]=J.roots[J.i++];VH.fq=J.roots;VH.fr=el;q.setTransform(1,0,0,1,0,0);q.translate(J.CW*.035,J.CH*.045);q.scale(.93,.91*(J.CH/(J.H0*k)));
+  try{const r=el.getBoundingClientRect();if(r.width<=0&&r.height<=0){vhPaint(q,el,k,eo);continue}const cx=r.left+r.width/2,cy=r.top+r.height/2,ax=Math.abs(cx-J.W0/2)<J.W0*.12?cx:cx<J.W0/2?r.left:r.right,ay=Math.abs(cy-J.H0/2)<J.H0*.12?cy:cy<J.H0/2?r.top:r.bottom;q.translate(ax*k,ay*k);q.scale(EE,EE);q.translate(-ax*k,-ay*k);vhPaint(q,el,k,eo)}catch(_){}VH.fq=null}
+ VH.fq=null;if(J.i<J.roots.length)return;E.job=null;
  // finished: swap the freshly drawn canvas in
  const old=E.c;E.c=E.b;E.b=old;E.q=E.c.getContext('2d');E.bq=E.b.getContext('2d');if(E.t.image!==E.c){if(E.t.image&&(E.t.image.width!==E.c.width||E.t.image.height!==E.c.height)){E.t.dispose()}E.t.image=E.c}E.t.needsUpdate=true;
  const d=1.3,w=2*d*Math.tan(31*Math.PI/180);E.m.scale.set(w,w/J.asp,1);E.m.position.set(0,0,-d)}
@@ -3006,7 +3038,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=132;
+const BUILD=133;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
