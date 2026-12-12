@@ -1989,7 +1989,7 @@ function swing(k){
   P.v.y=Math.min(P.v.y,13);
 }
 let lastTouch=0;addEventListener('touchstart',()=>{lastTouch=performance.now()},{capture:true,passive:true});addEventListener('pointerdown',e=>{if(e.pointerType==='touch')lastTouch=performance.now()},true);
-addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1500||matchMedia('(pointer:coarse)').matches)return;if(e.button===0){if(mode==='pvp'&&state==='play'){firing=true;tag(true)}else swing(0)}if(e.button===2){if(mode==='pvp'&&state==='play')setAim(true);else swing(1)}});addEventListener('mouseup',e=>{if(e.button===0)firing=false;if(e.button===2&&mode==='pvp')setAim(false)});addEventListener('blur',()=>{firing=false;if(mode==='pvp')setAim(false)});
+addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1500||matchMedia('(pointer:coarse)').matches)return;if(e.button===0){if(state==='lobby'&&!paused){if(document.pointerLockElement)tag()}else if(mode==='pvp'&&state==='play'){firing=true;tag(true)}else swing(0)}if(e.button===2){if(mode==='pvp'&&state==='play')setAim(true);else swing(1)}});addEventListener('mouseup',e=>{if(e.button===0)firing=false;if(e.button===2&&mode==='pvp')setAim(false)});addEventListener('blur',()=>{firing=false;if(mode==='pvp')setAim(false)});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.repeat)return;if(BR.on&&state==='play'){const dg=/^Digit([1-5])$/.exec(e.code);if(dg){brSel(+dg[1]-1);return}if(e.code==='KeyE'){brTryInteract();return}if(e.code==='KeyQ'){brSel((BR.sel+1)%5);return}if(e.code==='KeyM'){fmOpen(!FM.on);return}if(e.code==='KeyR'&&!e.repeat){if(P.kn)brRoll();else reloadGo();return}return}if(e.code==='KeyQ')swing(0);if(e.code==='KeyE')swing(1)});
 addEventListener('mousemove',e=>{const fb=!document.pointerLockElement&&window.__noLock&&(state==='play'||state==='lobby')&&!paused&&!FM.on&&!matchMedia('(pointer:coarse)').matches;if(document.pointerLockElement||fb){yaw-=(e.movementX||0)*.0025*lkF();pitch=Math.max(-1.4,Math.min(1.4,pitch-(e.movementY||0)*.0025*lkF()))}});
@@ -3006,7 +3006,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=131;
+const BUILD=132;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
