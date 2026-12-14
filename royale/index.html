@@ -434,7 +434,7 @@ function unlockAudio(){const a=ac();if(!a)return;try{sfxLoad()}catch(_){}try{con
 ['pointerdown','touchend','pointerup','click','keydown'].forEach(t=>document.addEventListener(t,()=>{if(!unl||(AC&&AC.state!=='running')){unlockAudio();unl=true}},true));
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))snd('ui')},true);
 let svC0=sv.coins|0;/* Royale VR shares the save with the original game: merge, only coins (as a delta) and a few settings are written, everything else stays as stored */
-const saveSv=()=>{try{let j=null;try{j=JSON.parse(localStorage.getItem('kt1'))}catch(_){}if(!j||typeof j!=='object'||!j.own||!j.eq){localStorage.setItem('kt1',JSON.stringify(sv));svC0=sv.coins|0;return}const d=(sv.coins|0)-svC0;j.coins=Math.max(0,(j.coins|0)+d);for(const k of['name','vrS','vrF','snd','rvName','rvNameSet','rvTurn','rvSnap','rvSpd'])if(sv[k]!==undefined)j[k]=sv[k];localStorage.setItem('kt1',JSON.stringify(j));sv.coins=j.coins;svC0=j.coins|0;sv.own=j.own;sv.eq=j.eq}catch(_){}};
+const saveSv=()=>{try{let j=null;try{j=JSON.parse(localStorage.getItem('kt1'))}catch(_){}if(!j||typeof j!=='object'||!j.own||!j.eq){localStorage.setItem('kt1',JSON.stringify(sv));svC0=sv.coins|0;return}const d=(sv.coins|0)-svC0;j.coins=Math.max(0,(j.coins|0)+d);for(const k of['name','vrS','vrF','snd','rvName','rvNameSet','rvTurn','rvSnap','rvSpd','rvFps'])if(sv[k]!==undefined)j[k]=sv[k];localStorage.setItem('kt1',JSON.stringify(j));sv.coins=j.coins;svC0=j.coins|0;sv.own=j.own;sv.eq=j.eq}catch(_){}};
 let CX=0,paused=false,mode='tag',runCoins=0;const AB=boxes.length,LX=300;DECO.forEach(b=>{b.dc=1;boxes.push(b)});
 // ---- DESERT MAP (Tower Defense) ----
 const DSX=-300,DG=new THREE.Group();DG.visible=false;scene.add(DG);
@@ -2891,7 +2891,16 @@ function vrHold(wk){const m=XR.hm[1];if(!m||!m.userData.hand)return;const U=m.us
   m.getWorldQuaternion(XHQ2).invert();g.getWorldQuaternion(XHQ);XHQ.premultiply(XHQ2).multiply(XHQ2.setFromEuler(XHE.set(.25,0,sd*.12-sd*1.4)));hand.quaternion.copy(XHQ);hand.position.copy(XHO).applyQuaternion(XHQ).negate().add(XHT)}
  else if(k){hand.rotation.set(k==='med'?-.15:-.35,0,sd*.12-(k==='med'?0:sd*1.4));hand.position.set(0,0,0)}
  else if(hand.position.lengthSq()||Math.abs(hand.rotation.z-sd*.12)>1e-4){hand.rotation.set(-.35,0,sd*.12);hand.position.set(0,0,0)}}
-function vrPost(dt){const rig=XR.rig;
+// FPS counter (Settings): small head-locked readout, bottom-left of your view, updates twice a second
+const RVFPS={n:0,t0:0,last:-1,spr:null,cv:null,tx:null};
+function rvFpsTick(){const on=!!sv.rvFps&&XR.on&&XR.cam;if(!on){if(RVFPS.spr)RVFPS.spr.visible=false;return}
+ if(!RVFPS.spr){const c=document.createElement('canvas');c.width=160;c.height=56;RVFPS.cv=c;RVFPS.tx=new THREE.CanvasTexture(c);
+  RVFPS.spr=new THREE.Sprite(new THREE.SpriteMaterial({map:RVFPS.tx,depthTest:false,depthWrite:false,transparent:true}));RVFPS.spr.renderOrder=9999;RVFPS.spr.scale.set(.06,.021,1);RVFPS.spr.position.set(-.11,-.085,-.32);RVFPS.spr.frustumCulled=false}
+ if(RVFPS.spr.parent!==XR.cam)XR.cam.add(RVFPS.spr);RVFPS.spr.visible=true;
+ const t=performance.now();RVFPS.n++;if(!RVFPS.t0)RVFPS.t0=t;if(t-RVFPS.t0>=500){const f=Math.round(RVFPS.n*1000/(t-RVFPS.t0));RVFPS.n=0;RVFPS.t0=t;
+  if(f!==RVFPS.last){RVFPS.last=f;const q=RVFPS.cv.getContext('2d');q.clearRect(0,0,160,56);q.fillStyle='rgba(0,0,0,.55)';q.beginPath();q.roundRect?q.roundRect(2,2,156,52,12):q.rect(2,2,156,52);q.fill();
+   q.font='bold 36px Arial';q.textAlign='center';q.textBaseline='middle';q.fillStyle=f>=65?'#5aff7a':f>=45?'#ffd84a':'#ff5a4a';q.fillText(f+' FPS',80,30);RVFPS.tx.needsUpdate=true}}}
+function vrPost(dt){try{rvFpsTick()}catch(_){}const rig=XR.rig;
  if(!vrFree()){// carried by the game (car seat, bus, parachute, menus): keep your head over the player position
   let tx=P.p.x,ty=P.p.y,tz=P.p.z;if(BR.on&&P.dead&&BR.spec){// duos: spectate your teammate (float a few meters behind them) instead of staying stuck at your death spot
    const m=brMateEnt(true);if(m){tx=m.p.x+Math.sin(XR.ryaw)*4;ty=m.p.y+1;tz=m.p.z+Math.cos(XR.ryaw)*4}}
@@ -3480,6 +3489,7 @@ if(!(sv.rvSpd>=0&&sv.rvSpd<=2))sv.rvSpd=1;if([30,45,60,90].indexOf(sv.rvSnap)>=0
 const RVS=[{l:'Turning',v:()=>sv.rvTurn===1?'Smooth':'Snap',f:()=>{sv.rvTurn=sv.rvTurn===1?0:1}},
  {l:'Snap angle',v:()=>XR.snap+'°',f:()=>{const A=[30,45,60,90];XR.snap=A[(A.indexOf(XR.snap)+1)%A.length];sv.rvSnap=XR.snap}},
  {l:'Smooth turn speed',v:()=>['Slow','Normal','Fast'][sv.rvSpd|0],f:()=>{sv.rvSpd=((sv.rvSpd|0)+1)%3}},
+ {l:'FPS counter',v:()=>sv.rvFps?'On':'Off',f:()=>{sv.rvFps=sv.rvFps?0:1}},
  {l:'Sound',v:()=>sv.snd===0?'Off':'On',f:()=>{sv.snd=sv.snd===0?1:0;if(sv.snd===0)try{vhEngine(false)}catch(_){}try{$('sn').textContent='Sound: '+(sv.snd===0?'Off':'On')}catch(_){}}}];
 function rvSetTog(i){const S=RVS[i];if(!S)return;S.f();saveSv();return S.l+': '+S.v()}
 function rvBuild(){if(RV.built)return;RV.built=true;const B=rvB();if(!B||!B.build){console.error('RVB missing');return}
@@ -3512,8 +3522,8 @@ function rvPress(id){id=String(id||'');try{const B=rvB();B&&B.press&&B.press(id)
 // VR buttons: touch them with a hand / fingertip (Gorilla Tag style). Fires once when a hand enters a button.
 const RVH=new THREE.Vector3(),RVF=new THREE.Vector3();
 function rvButtons(dt){for(const k in RV.cd)if(RV.cd[k]>0)RV.cd[k]-=dt;const B=rvB();if(!XR.on||!B||!B.buttons||(XR.menuIt&&XR.menuIt.length)||XR.cal)return;
- for(let h=0;h<2;h++){const w=vrHandW(h,RVH);if(!w){RV.touch[h]=null;continue}let tip=null;const c=XR.ctl[h];if(c){c.getWorldQuaternion(XQ);tip=RVF.set(0,0,-1).applyQuaternion(XQ).multiplyScalar(.08*XR.S).add(w)}
-  let hit=null,bd=1e9;for(const b of B.buttons){const r=b.r||.1,d1=Math.hypot(w.x-b.x,w.y-b.y,w.z-b.z),d2=tip?Math.hypot(tip.x-b.x,tip.y-b.y,tip.z-b.z):1e9,d=Math.min(d1,d2);if(d<r&&d<bd){bd=d;hit=b.id}}
+ for(let h=0;h<2;h++){const w=vrHandW(h,RVH);if(!w){RV.touch[h]=null;continue}let tip=null;const hm=XR.hm&&XR.hm[h],fi=hm&&hm.userData&&hm.userData.idx;if(fi&&fi[1]&&hm.visible){fi[1].updateWorldMatrix(true,false);tip=RVF.set(0,.072,0).applyMatrix4(fi[1].matrixWorld)}else{const c=XR.ctl[h];if(c){c.getWorldQuaternion(XQ);tip=RVF.set(0,0,-1).applyQuaternion(XQ).multiplyScalar(.16*XR.S).add(w)}}
+  let hit=null,bd=1e9;for(const b of B.buttons){const r=b.r||.1,key=b.id.charCodeAt(0)===107,d1=key?1e9:Math.hypot(w.x-b.x,w.y-b.y,w.z-b.z),d2=tip?Math.hypot(tip.x-b.x,tip.y-b.y,tip.z-b.z):1e9,d=Math.min(d1,d2);/* keyboard keys: index fingertip only (GT poke) */if(d<r&&d<bd){bd=d;hit=b.id}}
   if(hit&&hit!==RV.touch[h]&&!(RV.cd[hit]>0)){RV.cd[hit]=.35;vrBuzz(h,.6,40);rvPress(hit)}RV.touch[h]=hit}}
 // peak CCU: kept as a RETAINED message on the relay (knuckroyale-bmyt-v1/peak) + a local copy as fallback
 function rvPeakIn(v){v=Math.floor(+v||0);RV.peakSeen=true;if(v>RV.peak){RV.peak=v;try{localStorage.setItem('kroy_peak',String(v))}catch(_){}}else if(v<RV.peak&&!RV.rep&&typeof window.__rvPub==='function'){RV.rep=true;window.__rvPub(RV.peak)}}
@@ -3550,7 +3560,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=3;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=4;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
