@@ -2728,10 +2728,10 @@ function gtHand(mat,td,wrist){const H=new THREE.Group();
  const pc=gtPart(new THREE.SphereGeometry(.062,10,6,0,Math.PI*2,0,Math.PI/2),mat,.42);pc.scale.y=.35;pc.position.y=.042;H.add(pc);
  if(wrist){const w=gtTaper(.042,.052,.17,mat,.62);w.rotation.z=Math.PI;w.position.y=-.035;H.add(w)}
  // two long round-tipped fingers in a narrow V
- const fin=(x,sp)=>{const b=new THREE.Group();b.position.set(x,.038,0);b.rotation.z=sp;H.add(b);b.add(gtTaper(.031,.026,.065,mat,.6));const t=new THREE.Group();t.position.y=.063;b.add(t);t.add(gtTaper(.026,.015,.06,mat,.6));const tp=gtPart(new THREE.SphereGeometry(.015,8,6),mat,.6);tp.position.y=.06;t.add(tp);return[b,t]};
+ const fin=(x,sp)=>{const b=new THREE.Group();b.position.set(x,.038,0);b.rotation.z=sp;H.add(b);b.add(gtTaper(.031,.026,.065,mat,.6));const t=new THREE.Group();t.position.y=.063;b.add(t);const kn=gtPart(new THREE.SphereGeometry(.0262,10,8),mat,.6);t.add(kn);t.add(gtTaper(.026,.015,.06,mat,.6));const tp=gtPart(new THREE.SphereGeometry(.015,8,6),mat,.6);tp.position.y=.06;t.add(tp);return[b,t]};
  const f1=fin(.029,-.12),f2=fin(-.029,.12);
  // thumb: flat pointed wedge sticking out sideways, slightly up
- const th=new THREE.Group();th.position.set(td*.05,-.006,0);th.rotation.z=-td*(Math.PI/2-.32);H.add(th);th.add(gtTaper(.026,.018,.034,mat,.5));const th2=new THREE.Group();th2.position.y=.032;th.add(th2);th2.add(gtTaper(.018,.004,.042,mat,.5));
+ const th=new THREE.Group();th.position.set(td*.05,-.006,0);th.rotation.z=-td*(Math.PI/2-.32);H.add(th);th.add(gtTaper(.026,.018,.034,mat,.5));const th2=new THREE.Group();th2.position.y=.032;th.add(th2);th2.add(gtPart(new THREE.SphereGeometry(.0175,8,6),mat,.5));th2.add(gtTaper(.018,.004,.042,mat,.5));
  H.userData={f1,f2,th,th2,td};return H}
 function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}// exact Gorilla Tag style hand (see gtHand)
  const sd=h===0?-1:1,ts=-sd,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
@@ -2934,7 +2934,7 @@ function rvFpsTick(){const on=!!sv.rvFps&&XR.on&&XR.cam;if(!on){if(RVFPS.spr)RVF
 const RVHL={L:null,p0:null,i0:0,d0:0};
 function rvHandLight(){if(!RVHL.L){scene.traverse(o=>{if(!RVHL.L&&o.isPointLight)RVHL.L=o});if(!RVHL.L)return;RVHL.p0=RVHL.L.position.clone();RVHL.i0=RVHL.L.intensity;RVHL.d0=RVHL.L.distance}
  const L=RVHL.L,inBus=XR.on&&(!BR.on||BR.ph==='wait')&&state==='lobby';
- if(inBus){vrHeadW(XHD);L.position.set(XHD.x,XHD.y+.9*XR.S,XHD.z+.4*XR.S);L.intensity=1.25;L.distance=7*XR.S}else if(L.intensity!==RVHL.i0||!L.position.equals(RVHL.p0)){L.position.copy(RVHL.p0);L.intensity=RVHL.i0;L.distance=RVHL.d0}}
+ if(inBus){vrHeadW(XHD);XR.cam.getWorldQuaternion(XQ);const f=RVF.set(0,.35,-.25).applyQuaternion(XQ).multiplyScalar(XR.S);L.position.set(XHD.x+f.x,XHD.y+f.y,XHD.z+f.z);L.intensity=1.6;L.distance=5*XR.S}else if(L.intensity!==RVHL.i0||!L.position.equals(RVHL.p0)){L.position.copy(RVHL.p0);L.intensity=RVHL.i0;L.distance=RVHL.d0}}
 function vrPost(dt){try{rvFpsTick()}catch(_){}try{rvHandLight()}catch(_){}const rig=XR.rig;
  if(!vrFree()){// carried by the game (car seat, bus, parachute, menus): keep your head over the player position
   let tx=P.p.x,ty=P.p.y,tz=P.p.z;if(BR.on&&P.dead&&BR.spec){// duos: spectate your teammate (float a few meters behind them) instead of staying stuck at your death spot
@@ -3876,7 +3876,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=7;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=8;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
