@@ -3421,8 +3421,7 @@ var RVB=(function(){
    txt(q,lab,lx,cy+fs*.36,fs,'#ffffff',420,0);q.textAlign='right';txt(q,val,w-52,cy+fs*.36,fs,'#ffd23f',300,0);q.textAlign='left';
    q.fillStyle='rgba(143,179,200,.6)';for(var dx=lx+lw+18;dx<w-52-vw-18;dx+=18)q.fillRect(dx,cy+fs*.3,6,6)}
   q.textBaseline='alphabetic';if(!n)txt(q,'NO SETTINGS',44,320,52,'#8fb3c8',900,0);
-  if(msg)txt(q,msg.toUpperCase(),36,548,44,'#ffd23f',950,0);
-  q.fillStyle='rgba(143,179,200,.9)';q.font='bold 34px '+FONT;q.fillText('PRESS A NUMBER KEY TO CHANGE',36,604)}
+  if(msg)txt(q,msg.toUpperCase(),36,604,40,'#ffd23f',950,0);else{q.fillStyle='rgba(143,179,200,.9)';q.font='bold 34px '+FONT;q.fillText('PRESS A NUMBER KEY TO CHANGE',36,604)}}
  function drawMon(st,blink,opt){var o=cv.mon,q=o.q,w=1024,h=640;var g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,'#06243a');g.addColorStop(1,'#020c16');q.fillStyle=g;q.fillRect(0,0,w,h);
   q.fillStyle='rgba(41,224,255,.05)';for(var y=0;y<h;y+=6)q.fillRect(0,y,w,2);
   q.textAlign='left';q.textBaseline='alphabetic';
@@ -3560,7 +3559,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=4;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=5;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
