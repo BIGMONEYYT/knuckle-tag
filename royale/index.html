@@ -25,8 +25,8 @@ applyRot();addEventListener('resize',applyRot);addEventListener('orientationchan
 <meta name="theme-color" content="#16302b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=1">
-<link rel="icon" href="icon-192.png?v=1">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
+<link rel="icon" href="icon-192.png?v=3">
 <style>
 :root{color-scheme:dark;--ink:#f3ecd9;--moss:#1d3b34;--lava:#ff3b2f;--sun:#ffd23f;--bark:#8a5a2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -434,7 +434,7 @@ function unlockAudio(){const a=ac();if(!a)return;try{sfxLoad()}catch(_){}try{con
 ['pointerdown','touchend','pointerup','click','keydown'].forEach(t=>document.addEventListener(t,()=>{if(!unl||(AC&&AC.state!=='running')){unlockAudio();unl=true}},true));
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))snd('ui')},true);
 let svC0=sv.coins|0;/* Royale VR shares the save with the original game: merge, only coins (as a delta) and a few settings are written, everything else stays as stored */
-const saveSv=()=>{try{let j=null;try{j=JSON.parse(localStorage.getItem('kt1'))}catch(_){}if(!j||typeof j!=='object'||!j.own||!j.eq){localStorage.setItem('kt1',JSON.stringify(sv));svC0=sv.coins|0;return}const d=(sv.coins|0)-svC0;j.coins=Math.max(0,(j.coins|0)+d);for(const k of['name','vrS','vrF','snd'])if(sv[k]!==undefined)j[k]=sv[k];localStorage.setItem('kt1',JSON.stringify(j));sv.coins=j.coins;svC0=j.coins|0;sv.own=j.own;sv.eq=j.eq}catch(_){}};
+const saveSv=()=>{try{let j=null;try{j=JSON.parse(localStorage.getItem('kt1'))}catch(_){}if(!j||typeof j!=='object'||!j.own||!j.eq){localStorage.setItem('kt1',JSON.stringify(sv));svC0=sv.coins|0;return}const d=(sv.coins|0)-svC0;j.coins=Math.max(0,(j.coins|0)+d);for(const k of['name','vrS','vrF','snd','rvName','rvNameSet','rvTurn','rvSnap','rvSpd'])if(sv[k]!==undefined)j[k]=sv[k];localStorage.setItem('kt1',JSON.stringify(j));sv.coins=j.coins;svC0=j.coins|0;sv.own=j.own;sv.eq=j.eq}catch(_){}};
 let CX=0,paused=false,mode='tag',runCoins=0;const AB=boxes.length,LX=300;DECO.forEach(b=>{b.dc=1;boxes.push(b)});
 // ---- DESERT MAP (Tower Defense) ----
 const DSX=-300,DG=new THREE.Group();DG.visible=false;scene.add(DG);
@@ -2409,7 +2409,7 @@ function end(win,txt){tdClear();$('cmp').style.display='none';snd(/You lost|tagg
   $('ov').style.display='flex';$('msg').textContent=txt;$('go').textContent='Back to lobby';$('pa').style.display='inline-block';$('pa').textContent='Play again';
 }
 const lock=()=>{try{const r=$('c').requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}};
-$('go').onclick=()=>{const nv=($('nmi').value||'').replace(/[<>]/g,'').trim().slice(0,14);if(!sv.name&&!nv){$('msg').textContent='Type a name first, then tap Enter lobby.';$('nmi').focus();return}if(nv){sv.name=nv;saveSv()}myName=sv.name;$('nmw').style.display='none';enterLobby();
+$('go').onclick=()=>{const nv=($('nmi').value||'').replace(/[<>]/g,'').trim().slice(0,14);if(!sv.rvName&&!nv){$('msg').textContent='Type a name first, then tap Enter lobby.';$('nmi').focus();return}if(nv&&nv!==sv.rvName)rvSetName(nv,true);myName=sv.rvName;RV.opt=1;RV.typed='';$('nmw').style.display='none';enterLobby();
   try{const r=$('c').requestPointerLock();r&&r.catch&&r.catch(()=>{})}catch(_){}};
 function ai(b,dt){
   const foes=ents.filter(o=>o!==b&&!o.off&&!o.isB&&o.it!==b.it&&(b.it||o.it)&&(!o.isR||o.act));
@@ -2719,9 +2719,9 @@ function vrStart(){XR.on=true;if(R.shadowMap.type!==THREE.PCFShadowMap){XR.st0=R
 function vrEnd(){XR.on=false;try{xzClear()}catch(_){}if(XR.st0!==undefined){R.shadowMap.type=XR.st0;delete XR.st0;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)})}try{xfClear()}catch(_){}try{xlpClear()}catch(_){}try{vrMirrorEyes(false)}catch(_){}try{xbClear()}catch(_){}XR.cal=false;if(XR.calP)XR.calP.m.visible=false;sv.tp=XR.tp0||0;jx=jy=0;firing=false;try{sun.castShadow=true}catch(_){}XR.menuOn=false;if(XR.menu)XR.menu.m.visible=false;resize();try{$('ov').style.display='flex'}catch(_){}}
 // Auto-start VR: no ENTER VR click needed. Fills a name, enters VR on 'sessiongranted' (Quest launch/navigation), tries right away,
 // and any tap/trigger anywhere on the page starts VR.
-function rvAutoGo(){if(XR.on||!navigator.xr)return;try{if(!(($('nmi').value||'').trim()))$('nmi').value=(sv.name||('Ape'+(100+Math.floor(Math.random()*900))));if(state==='menu')$('go').click()}catch(_){}
+function rvAutoGo(){if(XR.on||!navigator.xr)return;try{if(!(($('nmi').value||'').trim()))$('nmi').value=(sv.rvName||rvRandName());if(state==='menu')$('go').click()}catch(_){}
  navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(s=>R.xr.setSession(s)).catch(()=>{})}
-function rvAutoInit(){if(!navigator.xr)return;try{if(!(($('nmi').value||'').trim()))$('nmi').value=sv.name||''}catch(_){}
+function rvAutoInit(){if(!navigator.xr)return;try{if(!(($('nmi').value||'').trim()))$('nmi').value=sv.rvName||''}catch(_){}
  try{navigator.xr.addEventListener('sessiongranted',()=>rvAutoGo())}catch(_){}
  setTimeout(rvAutoGo,900);
  const tap=e=>{if(XR.on)return;const t=e.target;if(t&&(t.id==='nmi'||t.tagName==='INPUT'||t.tagName==='BUTTON'))return;rvAutoGo()};
@@ -2798,7 +2798,7 @@ function vrMenuItems(){const L=[];const btns=id=>{const box=$(id);if(!box)return
  if(!XR.menuOn)return null;
  L.push({t:'Close menu',f:()=>{XR.menuOn=false}});
  if(state==='play')L.push({t:'Leave match (back to bus)',f:()=>rvToBus('You left the match')});else if(BR.on&&BR.ph==='wait')L.push({t:'Leave '+(RVN[BR.mode]||'')+' queue',f:()=>rvLeaveQ()});
- L.push({t:'Snap turn: '+XR.snap+'°',keep:1,f:()=>{XR.snap=XR.snap===45?30:XR.snap===30?60:45}},{t:'Calibrate floor',f:()=>{XR.cal=true}},{t:'Ground closer (+5 cm)',keep:1,f:()=>vrFloorAdj(.05)},{t:'Ground farther (-5 cm)',keep:1,f:()=>vrFloorAdj(-.05)},{t:'Recenter',f:()=>{XR.recT=.05}},{t:'Exit VR',f:()=>{try{R.xr.getSession().end()}catch(_){}}});
+ L.push({t:'Turning: '+RVS[0].v(),keep:1,f:()=>rvSetTog(0)},sv.rvTurn===1?{t:'Turn speed: '+RVS[2].v(),keep:1,f:()=>rvSetTog(2)}:{t:'Snap turn: '+XR.snap+'°',keep:1,f:()=>rvSetTog(1)},{t:'Calibrate floor',f:()=>{XR.cal=true}},{t:'Ground closer (+5 cm)',keep:1,f:()=>vrFloorAdj(.05)},{t:'Ground farther (-5 cm)',keep:1,f:()=>vrFloorAdj(-.05)},{t:'Recenter',f:()=>{XR.recT=.05}},{t:'Exit VR',f:()=>{try{R.xr.getSession().end()}catch(_){}}});
  return{title:'KNUCKLE ROYALE VR',L}}
 function vrMenuRh(n){return Math.min(58,Math.floor(630/Math.max(1,n)))}// row height: long menus shrink so every item fits on the panel
 function vrMenuDraw(M,mi){const key=mi.title+'|'+mi.L.map(x=>x.t).join('|')+'|'+XR.hov;if(M.key===key)return;M.key=key;const q=M.q;q.clearRect(0,0,512,768);q.fillStyle='rgba(16,36,31,.94)';q.beginPath();q.roundRect?q.roundRect(4,4,504,760,28):q.rect(4,4,504,760);q.fill();q.strokeStyle='#ffd23f';q.lineWidth=5;q.stroke();
@@ -2858,7 +2858,7 @@ function vrInput(dt){const rig=XR.rig,rr=state==='rr'&&!!RR.s;if(rig.parent!==(r
  if(vrDown(0,5)){XR.menuOn=true;snd('ui')}
  if(rr){rrVrAct();return}
  // sticks
- const sx=vrAx(1,2);if(Math.abs(sx)>.7){if(XR.turnArm){XR.turnArm=false;vrSnap(-Math.sign(sx)*XR.snap*Math.PI/180)}}else if(Math.abs(sx)<.3)XR.turnArm=true;
+ const sx=vrAx(1,2);if(sv.rvTurn===1){XR.turnArm=true;const ax=Math.abs(sx);if(ax>.2)vrSnap(-Math.sign(sx)*Math.min(1,(ax-.2)/.7)*[80,140,210][sv.rvSpd>=0&&sv.rvSpd<=2?sv.rvSpd:1]*Math.PI/180*dt)}else if(Math.abs(sx)>.7){if(XR.turnArm){XR.turnArm=false;vrSnap(-Math.sign(sx)*XR.snap*Math.PI/180)}}else if(Math.abs(sx)<.3)XR.turnArm=true;
  const lx=vrAx(0,2),ly=-vrAx(0,3),stk=VM.me||brAir()||(BR.on&&BR.myPh!==0);jx=stk&&Math.abs(lx)>.15?lx:0;jy=stk&&Math.abs(ly)>.15?ly:0;vrDown(0,3);
  // right trigger: shoot / use / swing (same as a mouse click)
  const pvp=mode==='pvp'&&state==='play';if(vrDown(1,0)){if(pvp){firing=true;tag(true)}else tag(true)}if(!vrBtn(1,0))firing=false;
@@ -3143,7 +3143,7 @@ var RVB=(function(){
  var W2=2.2,H=4.2,L2=8.5;                 // interior half width, height, half length
  var OX=0,OY=0,OZ=0,time=0;
  var MODES=[['solo','SOLOS','#3fcf55',20],['duo','DUOS','#2f8bff',30],['trio','TRIOS','#a64bff',40],['squad','SQUADS','#ff8a1f',50]];
- var press={},keyInfo={},modeBtn={},cv={},keyMesh=null,keyCol=null,keyCB=null,keyPos=null,keyBase=null,sky=null,cloud=null,bulbs=[],lastK={};
+ var press={},keyInfo={},optInfo={},optMesh=null,optCol=null,optPos=null,optBase=null,optCB=null,modeBtn={},cv={},keyMesh=null,keyCol=null,keyCB=null,keyPos=null,keyBase=null,sky=null,cloud=null,bulbs=[],lastK={};
 
  // ---------- helpers ----------
  function canvasTex(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;var t=new T.CanvasTexture(c);t.anisotropy=4;return {c:c,q:c.getContext('2d'),t:t,w:w,h:h}}
@@ -3183,19 +3183,35 @@ var RVB=(function(){
   o.t.wrapS=o.t.wrapT=T.RepeatWrapping;o.t.repeat.set(5,5);return o.t}
 
  // key label atlas: 10x5 cells of 102x102 px in 1024x512. cell 49 = blank key side.
- var KEYS=[], ATL={};
- function keyAtlas(){var o=canvasTex(1024,512),q=o.q;q.fillStyle='#ffffff';q.fillRect(0,0,1024,512);var cw=102.4,ch=102.4,n=0;
-  function cell(id,label,wRatio){var cx=(n%10)*cw,cy=Math.floor(n/10)*ch;ATL[id]=[cx/1024,1-(cy+ch)/512,cw/1024,ch/512];n++;
-   var g=q.createLinearGradient(0,cy,0,cy+ch);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d8dde4');q.fillStyle=g;q.fillRect(cx+1,cy+1,cw-2,ch-2);q.strokeStyle='#aab2bd';q.lineWidth=4;q.strokeRect(cx+5,cy+5,cw-10,ch-10);
-   q.save();q.translate(cx+cw/2,cy+ch/2);q.scale(1/(wRatio||1),1);q.textAlign='center';q.textBaseline='middle';q.font='bold '+(label.length>1?(label.length>3?46:56):70)+'px '+FONT;q.fillStyle='#1b2433';q.fillText(label,0,4);q.restore()}
+ var KEYS=[], ATL={}, ATN={}, katl=null;
+ // draw one key cell (n = cell index); dim = greyed-out key (unused on this page)
+ function kcell(q,n,label,wRatio,dim){var cw=102.4,ch=102.4,cx=(n%10)*cw,cy=Math.floor(n/10)*ch;q.fillStyle='#ffffff';q.fillRect(cx,cy,cw,ch);
+   var g=q.createLinearGradient(0,cy,0,cy+ch);g.addColorStop(0,dim?'#9aa1ab':'#ffffff');g.addColorStop(1,dim?'#7c838d':'#d8dde4');q.fillStyle=g;q.fillRect(cx+1,cy+1,cw-2,ch-2);q.strokeStyle='#aab2bd';q.lineWidth=4;q.strokeRect(cx+5,cy+5,cw-10,ch-10);
+   q.save();q.translate(cx+cw/2,cy+ch/2);q.scale(1/(wRatio||1),1);q.textAlign='center';q.textBaseline='middle';q.font='bold '+(label.length>1?(label.length>3?46:56):70)+'px '+FONT;q.fillStyle=dim?'#4a525e':'#1b2433';q.fillText(label,0,4);q.restore()}
+ function keyAtlas(){var o=katl=canvasTex(1024,512),q=o.q;q.fillStyle='#ffffff';q.fillRect(0,0,1024,512);var cw=102.4,ch=102.4,n=0;
+  function cell(id,label,wRatio){var cx=(n%10)*cw,cy=Math.floor(n/10)*ch;ATL[id]=[cx/1024,1-(cy+ch)/512,cw/1024,ch/512];ATN[id]=n;kcell(q,n,label,wRatio);n++}
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').forEach(function(c){cell('key:'+c,c,1)});
   cell('key:del','DEL',1.5);cell('key:clear','CLEAR',3);cell('key:join','JOIN',4);cell('key:leave','LEAVE',4);
   var cx=9*cw,cy=4*ch;q.fillStyle='#c9cfd8';q.fillRect(cx,cy,cw,ch);ATL.side=[(cx+20)/1024,1-(cy+80)/512,60/1024,60/512];
   return o.t}
 
+ var OPTK=[null,['JOIN','LEAVE',0],['SAVE','RANDOM',0],['-','-',1]];
+ function relabel(opt){if(!katl)return;var L=OPTK[opt]||OPTK[1];kcell(katl.q,ATN['key:join'],L[0],4,L[2]);kcell(katl.q,ATN['key:leave'],L[1],4,L[2]);katl.t.needsUpdate=true}
+ // option buttons label canvas: 3 rows of 1024x256 (button tops) + side colour strip at the bottom
+ var OPTL=[['ROOM CODE','OPTION 1'],['NAME','OPTION 2'],['SETTINGS','OPTION 3']];
+ function drawOpt(opt){var o=cv.opt;if(!o)return;var q=o.q;q.fillStyle='#39424f';q.fillRect(0,0,1024,1024);
+  for(var i=0;i<3;i++){var y=i*256,on=opt===i+1;
+   var g=q.createLinearGradient(0,y,0,y+256);g.addColorStop(0,on?'#8ff4ff':'#3a4556');g.addColorStop(1,on?'#1fc8ea':'#252d3a');q.fillStyle=g;q.fillRect(0,y,1024,256);
+   q.lineWidth=on?22:12;q.strokeStyle=on?'#ffffff':'#29e0ff';q.strokeRect(14,y+14,996,228);
+   q.beginPath();q.arc(140,y+128,82,0,6.3);q.fillStyle=on?'#0b1f4a':'#ffd23f';q.fill();
+   q.textAlign='center';q.textBaseline='middle';q.font='bold 120px '+FONT;q.fillStyle=on?'#ffd23f':'#0b1f4a';q.fillText(String(i+1),140,y+134);
+   q.textAlign='left';q.textBaseline='alphabetic';txt(q,OPTL[i][0],252,y+158,138,on?'#0b1f4a':'#ffffff',740,0);
+   txt(q,on?OPTL[i][1]+' - ON':OPTL[i][1],256,y+228,58,on?'#0b3a5c':'#8fb3c8',740,0)}
+  o.t.needsUpdate=true}
+
  // ---------- build ----------
  R.build=function(scene,ox,oy,oz){
-  OX=ox||0;OY=oy||0;OZ=oz||0;R.boxes=[];R.buttons=[];press={};lastK={};
+  OX=ox||0;OY=oy||0;OZ=oz||0;R.boxes=[];R.buttons=[];press={};lastK={};lastK.opt=1;
   var root=new T.Group();root.name='RVBus';root.position.set(OX,OY,OZ);R.root=root;scene.add(root);
   var mPaint=new T.MeshBasicMaterial({vertexColors:true}),
       mChrome=new T.MeshBasicMaterial({vertexColors:true}),
@@ -3318,6 +3334,17 @@ var RVB=(function(){
     x+=w*P;cnt++})});
   box(baseB,-1.12,-.0,-2.75*P,1.12,.04,2.7*P,0x2b2f38,false);
   box(baseB,-1.12,.0,-2.75*P,1.12,.06,-2.6*P,0x29e0ff,false);
+  // option buttons 1/2/3 (room code / name / settings): column left of the keyboard
+  var OXc=-1.66,OW=.84,OD=.21,OH=.1,OP=.25;cv.opt=canvasTex(1024,1024);optInfo={};
+  box(baseB,OXc-OW/2-.06,0,-1.5*OP-.02,OXc+OW/2+.06,.04,1.5*OP+.02,0x2b2f38,false);box(baseB,OXc-OW/2-.06,0,-1.5*OP-.02,OXc+OW/2+.06,.06,-1.5*OP+.01,0x29e0ff,false);
+  var ob=Bucket(new T.MeshBasicMaterial({map:cv.opt.t,vertexColors:true}),1);
+  for(var oi=0;oi<3;oi++){var g=new T.BoxGeometry(OW,OH,OD),uv=g.attributes.uv,zc=(oi-1)*OP;
+   for(var vi=0;vi<uv.count;vi++){var u=uv.getX(vi),v=uv.getY(vi);if(vi>=8&&vi<12)uv.setXY(vi,u,1-(oi+1)/4+v/4);else uv.setXY(vi,.02+u*.96,.02+v*.2)}
+   var start=ob.p.length/3;M4.makeTranslation(OXc,OH/2+.03,zc);addGeo(ob,g,M4,{col:0xffffff});optInfo['opt:'+(oi+1)]={s:start,e:ob.p.length/3};
+   [0,-.27,.27].forEach(function(dx){V.set(OXc+dx,OH+.03,zc);kbd.localToWorld(V);R.buttons.push({id:'opt:'+(oi+1),x:V.x,y:V.y,z:V.z,r:dx?.13:.16})})}
+  optMesh=flush(ob,kbd);optCol=optMesh.geometry.attributes.color;optPos=optMesh.geometry.attributes.position;optBase=optPos.array.slice();optCB=optCol.array.slice();
+  (function(){var bb=new T.Box3();for(var a=0;a<8;a++){V.set(a&1?OXc+OW/2+.06:OXc-OW/2-.06,a&2?OH+.03:0,a&4?1.5*OP+.02:-1.5*OP-.02);kbd.localToWorld(V);bb.expandByPoint(V)}
+   R.boxes.push({min:[bb.min.x,bb.min.y,bb.min.z],max:[bb.max.x,bb.max.y-.04,bb.max.z]})})();
   flush(baseB,kbd);
   keyMesh=flush(kb,kbd);keyCol=keyMesh.geometry.attributes.color;keyPos=keyMesh.geometry.attributes.position;keyBase=keyPos.array.slice();keyCB=keyCol.array.slice();
   // keyboard collision (world AABB of tilted slab)
@@ -3363,9 +3390,34 @@ var RVB=(function(){
   o.t.needsUpdate=true}
  function drawPeak(st){var o=cv.peak,q=o.q,w=1024,h=192;q.fillStyle='#ffd23f';q.fillRect(0,0,w,h);q.fillStyle='#0b1f4a';q.fillRect(12,12,w-24,h-24);q.textAlign='center';
   txt(q,'HIGHEST CCU: '+(st.peak|0),w/2,128,96,'#ffd23f',960,0);o.t.needsUpdate=true}
- function drawMon(st,blink){var o=cv.mon,q=o.q,w=1024,h=640;var g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,'#06243a');g.addColorStop(1,'#020c16');q.fillStyle=g;q.fillRect(0,0,w,h);
+ // option 2 (name) / 3 (settings) pages; HIGHEST CCU + PLAYERS ONLINE stay in the top bar
+ function drawMon2(st,blink,opt,q,w,h){
+  q.fillStyle='#ffd23f';q.fillRect(0,0,w,96);txt(q,'HIGHEST CCU: '+(st.peak|0),36,72,64,'#0b1f4a',560,0);
+  rrect(q,w-404,14,382,68,14);q.fillStyle='#0b1f4a';q.fill();q.textAlign='center';txt(q,'PLAYERS ONLINE: '+(st.ccu|0),w-213,66,44,'#5dff8a',350,0);q.textAlign='left';
+  var msg=String(st.msg||'');
+  if(opt===2){txt(q,'CHANGE NAME',36,184,78,'#29e0ff',950,0);
+   q.font='bold 56px '+FONT;var nw=q.measureText('NAME: ').width;txt(q,'NAME: ',36,268,56,'#8fb3c8',300,0);txt(q,String(st.name||'-'),44+nw,268,60,'#ff9df0',940-nw,0);
+   rrect(q,30,300,w-60,124,16);q.fillStyle='#000a12';q.fill();q.lineWidth=5;q.strokeStyle='#29e0ff';q.stroke();
+   q.font='bold 52px '+FONT;var lw2=56+q.measureText('NEW NAME: ').width,mw=w-80-lw2;var typed=String(st.typed||'').toUpperCase();txt(q,'NEW NAME: ',56,386,52,'#8fb3c8',300,0);q.font='bold 72px '+FONT;var tw=typed?Math.min(q.measureText(typed).width,mw):0;
+   txt(q,typed,lw2,390,72,'#ffffff',mw,0);if(blink){q.fillStyle='#ffffff';q.fillRect(lw2+6+tw,330,10,70)}
+   if(msg)txt(q,msg.toUpperCase(),36,490,48,'#ffd23f',950,0);
+   txt(q,'TYPE A NAME, THEN PRESS SAVE.  RANDOM = RANDOM NAME',36,600,30,'rgba(143,179,200,.9)',950,0);return}
+  txt(q,'SETTINGS',36,176,78,'#29e0ff',950,0);
+  var L=st.settings||[],n=Math.min(L.length,9),top=206,bot=msg?500:548,step=n?Math.min(78,(bot-top)/n):0,fs=Math.min(52,step*.72);
+  for(var i=0;i<n;i++){var it=L[i]||{},y=top+step*i,cy=y+step/2;
+   if(i%2===0){q.fillStyle='rgba(41,224,255,.08)';q.fillRect(30,y+2,w-60,step-4)}
+   rrect(q,44,cy-fs*.62,fs*1.24,fs*1.24,8);q.fillStyle='#ffd23f';q.fill();q.textAlign='center';q.textBaseline='middle';q.font='bold '+Math.round(fs)+'px '+FONT;q.fillStyle='#0b1f4a';q.fillText(String(i+1),44+fs*.62,cy+3);
+   q.textAlign='left';var lx=44+fs*1.24+28,lab=String(it.label==null?'':it.label),val=String(it.value==null?'':it.value).toUpperCase();
+   q.font='bold '+Math.round(fs)+'px '+FONT;var lw=Math.min(q.measureText(lab).width,420),vw=Math.min(q.measureText(val).width,300);
+   txt(q,lab,lx,cy+fs*.36,fs,'#ffffff',420,0);q.textAlign='right';txt(q,val,w-52,cy+fs*.36,fs,'#ffd23f',300,0);q.textAlign='left';
+   q.fillStyle='rgba(143,179,200,.6)';for(var dx=lx+lw+18;dx<w-52-vw-18;dx+=18)q.fillRect(dx,cy+fs*.3,6,6)}
+  q.textBaseline='alphabetic';if(!n)txt(q,'NO SETTINGS',44,320,52,'#8fb3c8',900,0);
+  if(msg)txt(q,msg.toUpperCase(),36,548,44,'#ffd23f',950,0);
+  q.fillStyle='rgba(143,179,200,.9)';q.font='bold 34px '+FONT;q.fillText('PRESS A NUMBER KEY TO CHANGE',36,604)}
+ function drawMon(st,blink,opt){var o=cv.mon,q=o.q,w=1024,h=640;var g=q.createLinearGradient(0,0,0,h);g.addColorStop(0,'#06243a');g.addColorStop(1,'#020c16');q.fillStyle=g;q.fillRect(0,0,w,h);
   q.fillStyle='rgba(41,224,255,.05)';for(var y=0;y<h;y+=6)q.fillRect(0,y,w,2);
   q.textAlign='left';q.textBaseline='alphabetic';
+  if(opt===2||opt===3){drawMon2(st,blink,opt,q,w,h);o.t.needsUpdate=true;return}
   q.fillStyle='#ffd23f';q.fillRect(0,0,w,96);txt(q,'HIGHEST CCU: '+(st.peak|0),36,72,64,'#0b1f4a',950,0);
   txt(q,'PLAYERS ONLINE: '+(st.ccu|0),36,170,60,'#5dff8a',950,0);
   var room=st.room?String(st.room).toUpperCase():'';txt(q,'ROOM: '+(room||'PUBLIC'),36,256,60,room?'#ff9df0':'#29e0ff',950,0);
@@ -3380,13 +3432,16 @@ var RVB=(function(){
  var PD=.2;
  R.update=function(dt,st){if(!R.root)return;st=st||{};dt=Math.min(dt||0,.1);time+=dt;
   // press animations
-  var kd=false;
+  var kd=false,od=false;
   for(var id in press){var t=press[id]+=dt,f=t<.06?t/.06:Math.max(0,1-(t-.06)/(PD-.06)),done=t>=PD;
    if(id.indexOf('mode:')===0){var b=modeBtn[id.slice(5)];if(b){b.m.position.y=b.y-.07*f;b.mat.color.copy(b.col).lerp(WHT,.6*f)}}
+   else if(id.indexOf('opt:')===0){var k=optInfo[id];if(k){var off=-.055*f;for(var v=k.s;v<k.e;v++){optPos.array[v*3+1]=optBase[v*3+1]+off;
+      var r0=optCB[v*3],g0=optCB[v*3+1],b0=optCB[v*3+2];optCol.setXYZ(v,r0+(1-r0)*f*.3,g0+(.92-g0)*f*.6,b0+(.2-b0)*f*.85)}od=true}}
    else{var k=keyInfo[id];if(k){var off=-.045*f;for(var v=k.s;v<k.e;v++){keyPos.array[v*3+1]=keyBase[v*3+1]+off;
       var r0=keyCB[v*3],g0=keyCB[v*3+1],b0=keyCB[v*3+2];keyCol.setXYZ(v,r0+(1-r0)*f*.3,g0+(.92-g0)*f*.6,b0+(.2-b0)*f*.85)}kd=true}}
    if(done)delete press[id]}
   if(kd){keyPos.needsUpdate=true;keyCol.needsUpdate=true}
+  if(od){optPos.needsUpdate=true;optCol.needsUpdate=true}
   // selected mode button pulses
   MODES.forEach(function(md){var b=modeBtn[md[0]];if(press['mode:'+md[0]]!=null)return;b.mat.color.copy(b.col);if(st.sel===md[0])b.mat.color.lerp(WHT,.25+.2*Math.sin(time*6));});
   // marquee bulbs chase (faster during countdown)
@@ -3399,7 +3454,9 @@ var RVB=(function(){
   var cd=st.countdown!=null?Math.max(0,Math.ceil(st.countdown)):null,fl=cd!=null&&cd<=5?(Math.floor(time*4)%2):0;
   var k2=(st.sel||'')+'|'+ck+'|'+cd+'|'+fl;if(k2!==lastK.status){lastK.status=k2;drawStatus(st,cd,fl)}
   var k3=''+(st.peak|0);if(k3!==lastK.peak){lastK.peak=k3;drawPeak(st)}
-  var bl=Math.floor(time*2)%2,k4=(st.peak|0)+'|'+(st.ccu|0)+'|'+(st.room||'')+'|'+(st.typed||'')+'|'+(st.msg||'')+'|'+bl;if(k4!==lastK.mon){lastK.mon=k4;drawMon(st,bl)}
+  var opt=(st.opt===2||st.opt===3)?st.opt:1;if(opt!==lastK.opt||!lastK.optD){lastK.opt=opt;lastK.optD=1;drawOpt(opt);relabel(opt)}
+  var bl=opt===3?0:Math.floor(time*2)%2,sk='';if(opt===3&&st.settings)for(var si=0;si<st.settings.length;si++){var it=st.settings[si]||{};sk+=it.label+'='+it.value+';'}
+  var k4=opt+'|'+(st.peak|0)+'|'+(st.ccu|0)+'|'+(st.room||'')+'|'+(st.typed||'')+'|'+(st.msg||'')+'|'+bl+(opt===2?'|'+(st.name||''):'')+'|'+sk;if(k4!==lastK.mon){lastK.mon=k4;drawMon(st,bl,opt)}
  };
  return R;
 })();
@@ -3410,8 +3467,21 @@ var RVB=(function(){
 const BUSX=-1500,RVM=['','solo','duo','trio','squad'],RVN=['','Solos','Duos','Trios','Squads'],RV_QT=20;
 /* RVB = the Battle Bus (graphics). Works whether rvbus.js is pasted inside __boot (a local var RVB, needed because it reads THREE at load) or is a global (the stub). */
 function rvB(){return(typeof RVB!=='undefined'&&RVB)||window.RVB||null}
-const RV={sel:'solo',typed:'',msg:'',peak:0,peakSeen:false,conT:0,rep:false,cd:{},touch:[null,null],t:0,cdT:-1,built:false};
+const RV={opt:1,sel:'solo',typed:'',msg:'',peak:0,peakSeen:false,conT:0,rep:false,cd:{},touch:[null,null],t:0,cdT:-1,built:false};
 try{RV.peak=Math.max(0,Math.floor(+localStorage.getItem('kroy_peak')||0))}catch(_){}
+// player name: a random fun name on every join, unless the player picked one on the computer (Option 2) or the start screen.
+// Kept in sv.rvName/sv.rvNameSet so the original Knuckle Tag's sv.name is never touched.
+function rvRandName(){const A=['Swift','Brave','Mighty','Sneaky','Funky','Turbo','Lucky','Wild','Crazy','Silly','Rapid','Fuzzy','Jumpy','Epic','Cosmic','Hyper','Ninja','Giant','Tiny','Golden','Royal','Speedy'],N=['Ape','Gorilla','Monkey','Chimp','Lemur','Baboon','Tiger','Panda','Koala','Llama','Otter','Shark','Gecko','Moose','Falcon','Badger'];
+ for(;;){const n=A[Math.floor(Math.random()*A.length)]+N[Math.floor(Math.random()*N.length)]+(10+Math.floor(Math.random()*990));if(n.length<=14)return n}}
+function rvSetName(n,custom){n=String(n||'').replace(/[<>]/g,'').trim().slice(0,14);if(!n)return;sv.rvName=n;if(custom)sv.rvNameSet=1;myName=n;try{$('nmi').value=n}catch(_){}saveSv();lastNet=1}
+if(!(sv.rvNameSet&&sv.rvName))sv.rvName=rvRandName();myName=sv.rvName;
+// settings (computer Option 3 and the Y menu share these)
+if(!(sv.rvSpd>=0&&sv.rvSpd<=2))sv.rvSpd=1;if([30,45,60,90].indexOf(sv.rvSnap)>=0)XR.snap=sv.rvSnap;
+const RVS=[{l:'Turning',v:()=>sv.rvTurn===1?'Smooth':'Snap',f:()=>{sv.rvTurn=sv.rvTurn===1?0:1}},
+ {l:'Snap angle',v:()=>XR.snap+'°',f:()=>{const A=[30,45,60,90];XR.snap=A[(A.indexOf(XR.snap)+1)%A.length];sv.rvSnap=XR.snap}},
+ {l:'Smooth turn speed',v:()=>['Slow','Normal','Fast'][sv.rvSpd|0],f:()=>{sv.rvSpd=((sv.rvSpd|0)+1)%3}},
+ {l:'Sound',v:()=>sv.snd===0?'Off':'On',f:()=>{sv.snd=sv.snd===0?1:0;if(sv.snd===0)try{vhEngine(false)}catch(_){}try{$('sn').textContent='Sound: '+(sv.snd===0?'Off':'On')}catch(_){}}}];
+function rvSetTog(i){const S=RVS[i];if(!S)return;S.f();saveSv();return S.l+': '+S.v()}
 function rvBuild(){if(RV.built)return;RV.built=true;const B=rvB();if(!B||!B.build){console.error('RVB missing');return}
  try{B.build(scene,BUSX,0,0)}catch(e){console.error(e);return}
  // the bus colliders join the game's collision (feet, hands, walls) like any other box
@@ -3427,10 +3497,15 @@ function rvToBus(txt){try{if(VM.me)vhExit()}catch(_){}try{brOff()}catch(_){}ente
 function rvPress(id){id=String(id||'');try{const B=rvB();B&&B.press&&B.press(id)}catch(_){}snd('ui');
  if(id.indexOf('mode:')===0){const m=RVM.indexOf(id.slice(5));if(m<1)return;RV.sel=RVM[m];if(BR.on&&BR.ph==='wait'&&BR.mode===m){RV.msg='Already in the '+RVN[m]+' queue';return}
   brQueue(m);RV.msg='Joined the '+RVN[m]+' queue';toast('Joined '+RVN[m]+'! The match starts soon',2.5);return}
+ if(id.indexOf('opt:')===0){const o=+id.slice(4);if(o>=1&&o<=3){RV.opt=o;RV.typed='';RV.msg=o===1?'Type a room code, then press JOIN':o===2?'Type a new name and press SAVE, or RANDOM':'Press 1-'+RVS.length+' to change a setting'}return}
  if(id.indexOf('key:')!==0)return;const k=id.slice(4);
- if(/^[A-Z0-9]$/.test(k)){if(RV.typed.length<12)RV.typed+=k;else RV.msg='Codes are 12 letters max';return}
+ if(RV.opt===3){const n=+k;if(/^[0-9]$/.test(k)&&n>=1&&n<=RVS.length)RV.msg=rvSetTog(n-1);else RV.msg='Press 1-'+RVS.length+' to change a setting';return}
+ const mx=RV.opt===2?14:12;
+ if(/^[A-Z0-9]$/.test(k)){if(RV.typed.length<mx)RV.typed+=k;else RV.msg=RV.opt===2?'Names are 14 letters max':'Codes are 12 letters max';return}
  if(k==='del'){RV.typed=RV.typed.slice(0,-1);return}
  if(k==='clear'){RV.typed='';return}
+ if(RV.opt===2){if(k==='join'){const n=RV.typed.trim();if(!/^[A-Za-z0-9]{1,14}$/.test(n)){RV.msg='Type a name first (1-14 letters or numbers)';return}rvSetName(n,true);RV.typed='';RV.msg='Name saved: '+n;toast('Your name is now '+n,2.5);return}
+  if(k==='leave'){const n=rvRandName();rvSetName(n,true);RV.typed='';RV.msg='New random name: '+n;toast('Your name is now '+n,2.5)}return}
  if(k==='join'){const code=RV.typed.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(!code){RV.msg='Type a code first';return}if(code===roomCode){RV.msg='Already in code '+code;return}
   rvLeaveQ();$('pci').value=code;joinCode();RV.msg=room?'Joined code '+code+'. Friends who type '+code+' play with you.':'Code set to '+code+' (multiplayer not connected yet)';toast('Private code '+code,2.5);lastNet=1;return}
  if(k==='leave'){if(!roomCode){RV.msg='You are already public';return}rvLeaveQ();leaveCode();RV.msg='Back to public matches';toast('Left the private code',2);lastNet=1}}
@@ -3448,13 +3523,13 @@ function rvLobbyTick(dt){RV.t+=dt;$('cv').textContent=sv.coins;P.inv=1e9;
  rvButtons(dt);
  const q=BR.on&&BR.ph==='wait',C=rvCounts();
  $('st').textContent=q?RVN[BR.mode]+' '+C[RVM[BR.mode]][0]+'/'+brTot()+' · starts in '+Math.max(0,Math.ceil(BR.qLeft))+'s':'Touch a mode: Solos, Duos, Trios or Squads';$('st').className='';$('tm').textContent=roomCode?'Code '+roomCode:'';
- const B=rvB();if(B&&B.update)try{B.update(dt,{sel:q?RVM[BR.mode]:null,queued:q,counts:C,countdown:q?Math.max(0,BR.qLeft):null,ccu:CCU,peak:Math.max(RV.peak,CCU),room:roomCode,typed:RV.typed,msg:RV.msg})}catch(e){if(!RV.uErr){RV.uErr=1;console.error(e)}}}
+ const B=rvB();if(B&&B.update)try{B.update(dt,{sel:q?RVM[BR.mode]:null,queued:q,counts:C,countdown:q?Math.max(0,BR.qLeft):null,ccu:CCU,peak:Math.max(RV.peak,CCU),room:roomCode,typed:RV.typed,msg:RV.msg,opt:RV.opt,name:myName,settings:RVS.map(S=>({label:S.l,value:S.v()}))})}catch(e){if(!RV.uErr){RV.uErr=1;console.error(e)}}}
 function loop(t){if(!VRQ)requestAnimationFrame(loop);const raw=Math.min((t-t0)/1000,.05);adRes((t-t0)||16);const dt=raw>pdt*1.8&&raw<.05?pdt*.5+raw*.5:raw;pdt=dt;t0=t;
   try{netTick(dt)}catch(_){}if(XR.on)try{vrInput(dt)}catch(e){console.error(e)}if(!paused&&(state==='play'||state==='lobby'))update(dt);else tt+=dt;
   if(state==='menu')yaw+=dt*.15;
   if(state==='lobby'||state==='shop'){const sp=Math.hypot(P.v.x,P.v.z),sw=Math.sin(tt*9)*Math.min(1,sp/5);AV.g.rotation.y=state==='shop'?tt*.7:0;AV.arms[0].rotation.x=sw;AV.arms[1].rotation.x=-sw;AV.legs[0].rotation.x=-sw*.9;AV.legs[1].rotation.x=sw*.9;AV.torso.rotation.x=.18+Math.min(.34,sp*.027);if(state==='shop'){R.setRenderTarget(mrt);R.render(ms,mc);R.setRenderTarget(null)}}
   if(state==='rr'&&RR.s){rrTick(dt);try{rrVrPost(dt)}catch(e){console.error(e)}R.render(RR.s,XR.on?XR.cam:RR.c)}else{try{draw()}catch(e){if(!window.__dE){window.__dE=1;console.error(e)}}if(XR.on)try{vrPost(dt)}catch(e){console.error(e)}if(XR.on){R.shadowMap.autoUpdate=false;XR.sf=(XR.sf||0)+1;R.shadowMap.needsUpdate=XR.sf%2===0}else if(!R.shadowMap.autoUpdate)R.shadowMap.autoUpdate=true;if(XR.on)try{xbTick(dt)}catch(e){console.error(e);xbClear()}try{xlpTick(dt)}catch(e){console.error(e);xlpClear()}try{xfTick(dt)}catch(e){console.error(e);xfClear()}try{xzTick(dt)}catch(e){console.error(e);xzClear()}if(state==='lobby'&&CX===LX&&(!XR.on||vrMirrorWanted()))mirrorPass();R.render(scene,XR.on?XR.cam:cam)}}
-if(window.claude&&claude.use){claude.use('room').then(r=>{if(r){room=r;mainRoom=r}}).catch(()=>{});claude.use('user').then(async u=>{if(u&&u.me){const m=await u.me();if(m&&m.name&&!sv.name)myName=String(m.name).slice(0,14)}}).catch(()=>{})}
+if(window.claude&&claude.use){claude.use('room').then(r=>{if(r){room=r;mainRoom=r}}).catch(()=>{});claude.use('user').then(async u=>{if(u&&u.me){const m=await u.me();if(m&&m.name&&!sv.rvName)myName=String(m.name).slice(0,14)}}).catch(()=>{})}
 else{
  // ---- standalone website multiplayer (public MQTT relay, no accounts) ----
  const NS='knuckroyale-bmyt-v1/lobby/',PK='knuckroyale-bmyt-v1/peak',MY='p'+Math.random().toString(36).slice(2,10),PEERS=new Map();let cli=null,last='',lastT=0,mine=null;
@@ -3473,9 +3548,9 @@ else{
 }
 
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
-$('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
+$('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=2;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=3;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
