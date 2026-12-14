@@ -2717,6 +2717,16 @@ function vrStart(){XR.on=true;if(R.shadowMap.type!==THREE.PCFShadowMap){XR.st0=R
  try{const l=R.xr.getSession().renderState.baseLayer;if(l&&'fixedFoveation' in l)l.fixedFoveation=1}catch(_){}try{const se=R.xr.getSession(),fr=se.supportedFrameRates;if(se.updateTargetFrameRate&&fr&&fr.length){const want=[...fr].filter(f=>f>=72).sort((a,b)=>a-b)[0];if(want)se.updateTargetFrameRate(want).catch(()=>{})}}catch(_){}
  $('ov').style.display='none';if(state==='menu'||state==='over')enterLobby();XR.recT=.35;XR.S=sv.vrS>1?sv.vrS:1.6;XR.F=sv.vrF>=0?+sv.vrF:0;vrRecenter();XR.cal=true;toast('No legs! Push the ground and walls with your hands to move and jump. Y = menu',6)}
 function vrEnd(){XR.on=false;try{xzClear()}catch(_){}if(XR.st0!==undefined){R.shadowMap.type=XR.st0;delete XR.st0;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)})}try{xfClear()}catch(_){}try{xlpClear()}catch(_){}try{vrMirrorEyes(false)}catch(_){}try{xbClear()}catch(_){}XR.cal=false;if(XR.calP)XR.calP.m.visible=false;sv.tp=XR.tp0||0;jx=jy=0;firing=false;try{sun.castShadow=true}catch(_){}XR.menuOn=false;if(XR.menu)XR.menu.m.visible=false;resize();try{$('ov').style.display='flex'}catch(_){}}
+// Auto-start VR: no ENTER VR click needed. Fills a name, enters VR on 'sessiongranted' (Quest launch/navigation), tries right away,
+// and any tap/trigger anywhere on the page starts VR.
+function rvAutoGo(){if(XR.on||!navigator.xr)return;try{if(!(($('nmi').value||'').trim()))$('nmi').value=(sv.name||('Ape'+(100+Math.floor(Math.random()*900))));if(state==='menu')$('go').click()}catch(_){}
+ navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(s=>R.xr.setSession(s)).catch(()=>{})}
+function rvAutoInit(){if(!navigator.xr)return;try{if(!(($('nmi').value||'').trim()))$('nmi').value=sv.name||''}catch(_){}
+ try{navigator.xr.addEventListener('sessiongranted',()=>rvAutoGo())}catch(_){}
+ setTimeout(rvAutoGo,900);
+ const tap=e=>{if(XR.on)return;const t=e.target;if(t&&(t.id==='nmi'||t.tagName==='INPUT'||t.tagName==='BUTTON'))return;rvAutoGo()};
+ document.addEventListener('pointerup',tap);document.addEventListener('keydown',e=>{if(e.key==='Enter')tap(e)});
+ try{$('msg').textContent='Tap anywhere (or pull the trigger) to jump into the Battle Bus in VR. '+$('msg').textContent}catch(_){}}
 function vrEnter(){if(!navigator.xr){$('msg').textContent='VR needs a WebXR browser. Open this link in the Meta Quest Browser on your Quest 3 or 3S.';return}
  if(state==='menu'){$('go').click();if(state==='menu')return}
  navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok){toast('This browser cannot start VR. Use the Meta Quest Browser.',4);return}
@@ -3462,10 +3472,10 @@ else{
  (function lm(){if(window.mqtt)return conn();if(mi>=MU.length)return;const sc=document.createElement('script');sc.src=MU[mi++];sc.onload=()=>{window.mqtt?conn():lm()};sc.onerror=lm;document.head.appendChild(sc)})();
 }
 
-dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60)}else requestAnimationFrame(loop);
+dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=1;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=2;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
