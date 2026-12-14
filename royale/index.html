@@ -2754,6 +2754,8 @@ function rvAutoGo(){if(XR.on||!navigator.xr)return;try{if(!(($('nmi').value||'')
 function rvAutoInit(){if(!navigator.xr)return;try{if(!(($('nmi').value||'').trim()))$('nmi').value=sv.rvName||''}catch(_){}
  try{navigator.xr.addEventListener('sessiongranted',()=>rvAutoGo())}catch(_){}
  setTimeout(rvAutoGo,900);
+ /* installed store app (Meta Horizon Store PWA): launching the app icon counts as the click, so jump into VR right away and retry briefly */
+ if(window.getDigitalGoodsService!==undefined){let n=0;const go=()=>{if(XR.on||n++>12)return;rvAutoGo();setTimeout(go,700)};setTimeout(go,150)}
  const tap=e=>{if(XR.on)return;const t=e.target;if(t&&(t.id==='nmi'||t.tagName==='INPUT'||t.tagName==='BUTTON'))return;rvAutoGo()};
  document.addEventListener('pointerup',tap);document.addEventListener('keydown',e=>{if(e.key==='Enter')tap(e)});
  try{$('msg').textContent='Tap anywhere (or pull the trigger) to jump into the Battle Bus in VR. '+$('msg').textContent}catch(_){}}
@@ -3876,7 +3878,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=8;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=9;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};

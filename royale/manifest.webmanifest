@@ -3,7 +3,7 @@
  "short_name": "Knuckle Royale",
  "start_url": "./",
  "scope": "./",
- "display": "fullscreen",
+ "display": "standalone",
  "background_color": "#16302b",
  "theme_color": "#16302b",
  "icons": [
@@ -23,5 +23,11 @@
    "type": "image/png",
    "purpose": "any"
   }
+ ],
+ "id": "./",
+ "description": "Knuckle Royale VR: a Gorilla Tag style battle royale. Move with your hands, jump out of the Battle Bus, parachute down and be the last ape standing.",
+ "orientation": "landscape",
+ "categories": [
+  "games"
  ]
 }
