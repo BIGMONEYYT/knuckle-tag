@@ -2722,17 +2722,24 @@ let GTPIX=null;function gtPixTex(){if(GTPIX)return GTPIX;const c=document.create
 function gtHandMat(c){return new THREE.MeshLambertMaterial({map:gtPixTex(),color:c===undefined?0xffffff:c})}
 function gtPart(geo,mat,fz){geo.scale(1,1,fz);geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m}
 function gtTaper(r0,r1,len,mat,flat){const g=new THREE.CylinderGeometry(r1,r0,len,9,3);g.translate(0,len/2,0);return gtPart(g,mat,flat)}
-function gtHand(mat,td,wrist){const H=new THREE.Group();
- // palm: a wide flat slab (Gorilla Tag reference): as wide as both fingers, flat knuckle line
- const palm=gtPart(new THREE.CylinderGeometry(.08,.068,.09,12,2),mat,.4);H.add(palm);
- const pc=gtPart(new THREE.SphereGeometry(.08,12,6,0,Math.PI*2,0,Math.PI/2),mat,.4);pc.scale.y=.12;pc.position.y=.045;H.add(pc);
- // forearm: wide and flat, flaring out toward the elbow, slightly narrower than the hand at the wrist
- if(wrist){const w=gtTaper(.06,.078,.2,mat,.42);w.rotation.z=Math.PI;w.position.y=-.042;H.add(w)}
- // two long flat fingers, tapering to rounded points, in a narrow V from the top corners of the palm
- const fin=(x,sp)=>{const b=new THREE.Group();b.position.set(x,.044,0);b.rotation.z=sp;H.add(b);b.add(gtTaper(.039,.033,.066,mat,.44));const t=new THREE.Group();t.position.y=.064;b.add(t);t.add(gtPart(new THREE.SphereGeometry(.033,10,8),mat,.44));t.add(gtTaper(.033,.017,.088,mat,.44));const tp=gtPart(new THREE.SphereGeometry(.017,8,6),mat,.44);tp.position.y=.088;t.add(tp);return[b,t]};
- const f1=fin(.041,-.19),f2=fin(-.041,.19);
- // thumb: a wide flat wedge from the lower side of the palm, pointing across toward the other hand
- const th=new THREE.Group();th.position.set(td*.062,-.004,0);th.rotation.z=-td*(Math.PI/2-.32);H.add(th);th.add(gtTaper(.042,.028,.04,mat,.34));const th2=new THREE.Group();th2.position.y=.038;th.add(th2);th2.add(gtPart(new THREE.SphereGeometry(.028,8,6),mat,.34));th2.add(gtTaper(.028,.007,.062,mat,.34));
+// KNUCKLE HAND (original design): chunky blocky fingers, big knuckle bumps on the back, leathery gorilla palm pads, yellow wristband
+let KHM=null;function knuckleMats(){if(KHM)return KHM;KHM={skin:new THREE.MeshLambertMaterial({color:0x3a2c24}),pad:new THREE.MeshLambertMaterial({color:0x4e3c31}),band:new THREE.MeshLambertMaterial({color:0xffc93a}),bandD:new THREE.MeshLambertMaterial({color:0xd99a12})};return KHM}
+function khBox(w,h,d,mat,y){const g=new THREE.BoxGeometry(w,h,d,2,2,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),yy=p.getY(i),z=p.getZ(i);const k=1-.18*((Math.abs(x)>w*.45?1:0)*(Math.abs(z)>d*.45?1:0));p.setX(i,x*k);p.setZ(i,z*k)}g.computeVertexNormals();if(y)g.translate(0,y,0);const m=new THREE.Mesh(g,mat);m.castShadow=true;return m}
+function gtHand(mat,td,wrist){const H=new THREE.Group(),K=knuckleMats();
+ // palm block (fur on the back, leathery pad on the palm side = -z)
+ H.add(khBox(.13,.1,.056,mat,0));const pp=khBox(.11,.08,.012,K.pad,0);pp.position.z=-.029;H.add(pp);
+ // the knuckles: two big rounded bumps on the back of the hand, one per finger
+ for(const x of[-.032,.032]){const kb=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),mat);kb.scale.set(1.05,.62,.55);kb.position.set(x,.048,.02);kb.castShadow=true;H.add(kb)}
+ if(wrist){const w=khBox(.1,.17,.07,mat,-.085);w.position.y=-.05;H.add(w);
+  const b1=khBox(.118,.034,.084,K.band,0);b1.position.y=-.062;H.add(b1);const b2=khBox(.12,.008,.086,K.bandD,0);b2.position.y=-.062;H.add(b2)}
+ // two chunky fingers: fur block, knuckle joint, leathery tip with a pad underneath
+ const fin=(x,sp)=>{const b=new THREE.Group();b.position.set(x,.05,0);b.rotation.z=sp;H.add(b);b.add(khBox(.05,.064,.05,mat,.032));
+  const t=new THREE.Group();t.position.y=.064;b.add(t);const j=new THREE.Mesh(new THREE.SphereGeometry(.021,10,8),mat);j.scale.set(1,.8,1);t.add(j);
+  t.add(khBox(.046,.054,.046,mat,.027));const tip=khBox(.044,.022,.044,K.skin,.064);t.add(tip);const pd=khBox(.032,.04,.008,K.pad,.042);pd.position.z=-.024;t.add(pd);return[b,t]};
+ const f1=fin(.033,-.06),f2=fin(-.033,.06);
+ // chunky thumb from the side of the palm, pointing across toward the other hand
+ const th=new THREE.Group();th.position.set(td*.062,-.012,0);th.rotation.z=-td*(Math.PI/2-.35);H.add(th);th.add(khBox(.046,.048,.046,mat,.024));
+ const th2=new THREE.Group();th2.position.y=.048;th.add(th2);const tj=new THREE.Mesh(new THREE.SphereGeometry(.019,10,8),mat);th2.add(tj);th2.add(khBox(.042,.04,.042,mat,.02));th2.add(khBox(.04,.02,.04,K.skin,.05));
  H.userData={f1,f2,th,th2,td};return H}
 function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}// exact Gorilla Tag style hand (see gtHand)
  const sd=h===0?-1:1,ts=-sd,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
@@ -3879,7 +3886,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=10;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=11;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
