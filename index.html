@@ -2688,9 +2688,9 @@ function gtPart(geo,mat,fz){geo.scale(1,1,fz);geo.computeVertexNormals();const m
 function gtTaper(r0,r1,len,mat,flat){const g=new THREE.CylinderGeometry(r1,r0,len,9,3);g.translate(0,len/2,0);return gtPart(g,mat,flat)}
 function gtHand(mat,td,wrist){const H=new THREE.Group();
  // palm: wide and flat, a little wider at the knuckles
- const pg=new THREE.CylinderGeometry(.062,.054,.085,10,3);const palm=gtPart(pg,mat,.42);H.add(palm);
+ const pg=new THREE.CylinderGeometry(.062,.062,.085,10,3);const palm=gtPart(pg,mat,.46);H.add(palm);const pb=gtPart(new THREE.SphereGeometry(.062,10,6,0,Math.PI*2,Math.PI/2,Math.PI/2),mat,.46);pb.scale.y=.3;pb.position.y=-.042;H.add(pb);
  const pc=gtPart(new THREE.SphereGeometry(.062,10,6,0,Math.PI*2,0,Math.PI/2),mat,.42);pc.scale.y=.35;pc.position.y=.042;H.add(pc);
- if(wrist){const w=gtTaper(.06,.05,.17,mat,.62);w.rotation.z=Math.PI;w.position.y=-.035;H.add(w)}
+ if(wrist){const w=gtTaper(.042,.052,.17,mat,.62);w.rotation.z=Math.PI;w.position.y=-.035;H.add(w)}
  // two long round-tipped fingers in a narrow V
  const fin=(x,sp)=>{const b=new THREE.Group();b.position.set(x,.038,0);b.rotation.z=sp;H.add(b);b.add(gtTaper(.031,.026,.065,mat,.6));const t=new THREE.Group();t.position.y=.063;b.add(t);t.add(gtTaper(.026,.015,.06,mat,.6));const tp=gtPart(new THREE.SphereGeometry(.015,8,6),mat,.6);tp.position.y=.06;t.add(tp);return[b,t]};
  const f1=fin(.029,-.12),f2=fin(-.029,.12);
@@ -2701,7 +2701,7 @@ function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}// exact Gorilla T
  const sd=h===0?-1:1,ts=-sd,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
  const hand=new THREE.Group();hand.rotation.set(-.35,0,sd*.12);m.add(hand);
  const fur=gtHandMat(new THREE.Color(fc).multiplyScalar(.62)),H=gtHand(fur,ts,true);H.rotation.x=-Math.PI/2;H.position.z=.01;hand.add(H);const U=H.userData;
- m.userData={idx:ts>0?U.f1:U.f2,mid:ts>0?U.f2:U.f1,th:U.th,th2:U.th2,td:ts,fur,c:[0,0,0],hand,sd};m.scale.setScalar(1.05);m.position.set(0,-.012,.02);g.add(m);XR.hm[h]=m}
+ m.userData={idx:ts>0?U.f1:U.f2,mid:ts>0?U.f2:U.f1,th:U.th,th2:U.th2,td:ts,fur,c:[0,0,0],hand,sd};m.scale.setScalar(1.1);m.position.set(0,-.012,.02);g.add(m);XR.hm[h]=m}
 function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&s.gamepad,B=gp&&gp.buttons||[];const val=i=>B[i]?(B[i].pressed?1:B[i].value||0):0,tch=i=>B[i]&&(B[i].touched||B[i].pressed)?1:0;
  // grip -> outer finger, trigger -> index finger, face buttons / stick touch -> thumb
  const tg=[Math.max(val(1)),Math.max(val(0)),Math.max(tch(3),tch(4),tch(5),val(3),val(4),val(5))];if(m.userData.hold){tg[0]=1;tg[2]=Math.max(tg[2],.8);tg[1]=m.userData.hold==='gun'?Math.max(.3,tg[1]):1}/* holding something: fist closed around it, index finger rests on the trigger */const U=m.userData,k=Math.min(1,dt*22);for(let i=0;i<3;i++)U.c[i]+=(tg[i]-U.c[i])*k;
@@ -2935,7 +2935,7 @@ function vrGtBuild(v){const u=v.g.userData,t=v.torso,fm=t.children.find(o=>o.isM
  const body=new THREE.Mesh(new THREE.LatheGeometry(prof,32),fm);body.scale.set(.8,.82,.69);body.castShadow=true;t.add(body);parts.push(body);
  const belly=new THREE.Mesh(new THREE.SphereGeometry(.3,24,18),sk);belly.position.set(0,-.05,.215);belly.scale.set(.74,1.0,.24);t.add(belly);parts.push(belly);
  const arms=[];for(const a of v.arms){const sh=new THREE.Mesh(new THREE.SphereGeometry(.17,18,14),fm);a.add(sh);const up=vrCapY(.162,.38,fm);a.add(up);const el=a.userData.el,lo=vrCapY(.15,.36,fm);el.add(lo);
-  const hand=new THREE.Group();hand.position.y=-.4;el.add(hand);const hm2=u.hm2||(u.hm2=gtHandMat());hm2.color=fm.color;const H=gtHand(hm2,1,false);H.scale.setScalar(2.55);H.position.x=.03;hand.add(H);
+  const hand=new THREE.Group();hand.position.y=-.4;el.add(hand);const hm2=u.hm2||(u.hm2=gtHandMat());hm2.color=fm.color;const H=gtHand(hm2,1,false);H.scale.setScalar(2.85);H.position.x=.03;hand.add(H);
   parts.push(sh,up,lo,hand);arms.push({a,p0:a.position.clone(),hand})}
  u.gt={parts,hide,arms,hp:v.hd.position.clone(),hs:v.hd.scale.clone()}}
 // point the fingers up and the thumb out along the arm, like the reference Gorilla Tag pose
@@ -3145,7 +3145,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=137;
+const BUILD=138;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
