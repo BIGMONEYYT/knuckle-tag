@@ -2900,7 +2900,12 @@ function rvFpsTick(){const on=!!sv.rvFps&&XR.on&&XR.cam;if(!on){if(RVFPS.spr)RVF
  const t=performance.now();RVFPS.n++;if(!RVFPS.t0)RVFPS.t0=t;if(t-RVFPS.t0>=500){const f=Math.round(RVFPS.n*1000/(t-RVFPS.t0));RVFPS.n=0;RVFPS.t0=t;
   if(f!==RVFPS.last){RVFPS.last=f;const q=RVFPS.cv.getContext('2d');q.clearRect(0,0,160,56);q.fillStyle='rgba(0,0,0,.55)';q.beginPath();q.roundRect?q.roundRect(2,2,156,52,12):q.rect(2,2,156,52);q.fill();
    q.font='bold 36px Arial';q.textAlign='center';q.textBaseline='middle';q.fillStyle=f>=65?'#5aff7a':f>=45?'#ffd84a':'#ff5a4a';q.fillText(f+' FPS',80,30);RVFPS.tx.needsUpdate=true}}}
-function vrPost(dt){try{rvFpsTick()}catch(_){}const rig=XR.rig;
+// In the buses there are no lobby lamps (the original lobby lights your hands); bring one lamp along so the VR hands look the same as in Knuckle Tag
+const RVHL={L:null,p0:null,i0:0,d0:0};
+function rvHandLight(){if(!RVHL.L){scene.traverse(o=>{if(!RVHL.L&&o.isPointLight)RVHL.L=o});if(!RVHL.L)return;RVHL.p0=RVHL.L.position.clone();RVHL.i0=RVHL.L.intensity;RVHL.d0=RVHL.L.distance}
+ const L=RVHL.L,inBus=XR.on&&(!BR.on||BR.ph==='wait')&&state==='lobby';
+ if(inBus){vrHeadW(XHD);L.position.set(XHD.x,XHD.y+.9*XR.S,XHD.z+.4*XR.S);L.intensity=1.25;L.distance=7*XR.S}else if(L.intensity!==RVHL.i0||!L.position.equals(RVHL.p0)){L.position.copy(RVHL.p0);L.intensity=RVHL.i0;L.distance=RVHL.d0}}
+function vrPost(dt){try{rvFpsTick()}catch(_){}try{rvHandLight()}catch(_){}const rig=XR.rig;
  if(!vrFree()){// carried by the game (car seat, bus, parachute, menus): keep your head over the player position
   let tx=P.p.x,ty=P.p.y,tz=P.p.z;if(BR.on&&P.dead&&BR.spec){// duos: spectate your teammate (float a few meters behind them) instead of staying stuck at your death spot
    const m=brMateEnt(true);if(m){tx=m.p.x+Math.sin(XR.ryaw)*4;ty=m.p.y+1;tz=m.p.z+Math.cos(XR.ryaw)*4}}
@@ -3559,7 +3564,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=5;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=6;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
