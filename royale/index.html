@@ -2723,15 +2723,16 @@ function gtHandMat(c){return new THREE.MeshLambertMaterial({map:gtPixTex(),color
 function gtPart(geo,mat,fz){geo.scale(1,1,fz);geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m}
 function gtTaper(r0,r1,len,mat,flat){const g=new THREE.CylinderGeometry(r1,r0,len,9,3);g.translate(0,len/2,0);return gtPart(g,mat,flat)}
 function gtHand(mat,td,wrist){const H=new THREE.Group();
- // palm: wide and flat, a little wider at the knuckles
- const pg=new THREE.CylinderGeometry(.062,.062,.085,10,3);const palm=gtPart(pg,mat,.46);H.add(palm);const pb=gtPart(new THREE.SphereGeometry(.062,10,6,0,Math.PI*2,Math.PI/2,Math.PI/2),mat,.46);pb.scale.y=.3;pb.position.y=-.042;H.add(pb);
- const pc=gtPart(new THREE.SphereGeometry(.062,10,6,0,Math.PI*2,0,Math.PI/2),mat,.42);pc.scale.y=.35;pc.position.y=.042;H.add(pc);
- if(wrist){const w=gtTaper(.042,.052,.17,mat,.62);w.rotation.z=Math.PI;w.position.y=-.035;H.add(w)}
- // two long round-tipped fingers in a narrow V
- const fin=(x,sp)=>{const b=new THREE.Group();b.position.set(x,.038,0);b.rotation.z=sp;H.add(b);b.add(gtTaper(.031,.026,.065,mat,.6));const t=new THREE.Group();t.position.y=.063;b.add(t);const kn=gtPart(new THREE.SphereGeometry(.0262,10,8),mat,.6);t.add(kn);t.add(gtTaper(.026,.015,.06,mat,.6));const tp=gtPart(new THREE.SphereGeometry(.015,8,6),mat,.6);tp.position.y=.06;t.add(tp);return[b,t]};
- const f1=fin(.029,-.12),f2=fin(-.029,.12);
- // thumb: flat pointed wedge sticking out sideways, slightly up
- const th=new THREE.Group();th.position.set(td*.05,-.006,0);th.rotation.z=-td*(Math.PI/2-.32);H.add(th);th.add(gtTaper(.026,.018,.034,mat,.5));const th2=new THREE.Group();th2.position.y=.032;th.add(th2);th2.add(gtPart(new THREE.SphereGeometry(.0175,8,6),mat,.5));th2.add(gtTaper(.018,.004,.042,mat,.5));
+ // palm: a wide flat slab (Gorilla Tag reference): as wide as both fingers, flat knuckle line
+ const palm=gtPart(new THREE.CylinderGeometry(.08,.068,.09,12,2),mat,.4);H.add(palm);
+ const pc=gtPart(new THREE.SphereGeometry(.08,12,6,0,Math.PI*2,0,Math.PI/2),mat,.4);pc.scale.y=.12;pc.position.y=.045;H.add(pc);
+ // forearm: wide and flat, flaring out toward the elbow, slightly narrower than the hand at the wrist
+ if(wrist){const w=gtTaper(.06,.078,.2,mat,.42);w.rotation.z=Math.PI;w.position.y=-.042;H.add(w)}
+ // two long flat fingers, tapering to rounded points, in a narrow V from the top corners of the palm
+ const fin=(x,sp)=>{const b=new THREE.Group();b.position.set(x,.044,0);b.rotation.z=sp;H.add(b);b.add(gtTaper(.039,.033,.066,mat,.44));const t=new THREE.Group();t.position.y=.064;b.add(t);t.add(gtPart(new THREE.SphereGeometry(.033,10,8),mat,.44));t.add(gtTaper(.033,.017,.088,mat,.44));const tp=gtPart(new THREE.SphereGeometry(.017,8,6),mat,.44);tp.position.y=.088;t.add(tp);return[b,t]};
+ const f1=fin(.041,-.19),f2=fin(-.041,.19);
+ // thumb: a wide flat wedge from the lower side of the palm, pointing across toward the other hand
+ const th=new THREE.Group();th.position.set(td*.062,-.004,0);th.rotation.z=-td*(Math.PI/2-.32);H.add(th);th.add(gtTaper(.042,.028,.04,mat,.34));const th2=new THREE.Group();th2.position.y=.038;th.add(th2);th2.add(gtPart(new THREE.SphereGeometry(.028,8,6),mat,.34));th2.add(gtTaper(.028,.007,.062,mat,.34));
  H.userData={f1,f2,th,th2,td};return H}
 function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}// exact Gorilla Tag style hand (see gtHand)
  const sd=h===0?-1:1,ts=-sd,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
@@ -3878,7 +3879,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=9;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=10;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
