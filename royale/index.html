@@ -2730,7 +2730,7 @@ function gtHand(mat,td,wrist){const H=new THREE.Group(),K=knuckleMats();
  H.add(khBox(.13,.1,.056,mat,0));const pp=khBox(.11,.08,.012,K.pad,0);pp.position.z=-.029;H.add(pp);
  // the knuckles: two big rounded bumps on the back of the hand, one per finger
  for(const x of[-.032,.032]){const kb=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),mat);kb.scale.set(1.05,.62,.55);kb.position.set(x,.048,.02);kb.castShadow=true;H.add(kb)}
- if(wrist){const w=khBox(.1,.17,.07,mat,-.085);w.position.y=-.05;H.add(w);
+ let wa=null;if(wrist){const w=khBox(.1,.17,.07,mat,-.085);w.position.y=-.05;H.add(w);wa=new THREE.Object3D();wa.position.y=-.2;H.add(wa);
   const b1=khBox(.118,.034,.084,K.band,0);b1.position.y=-.062;H.add(b1);const b2=khBox(.12,.008,.086,K.bandD,0);b2.position.y=-.062;H.add(b2)}
  // two chunky fingers: fur block, knuckle joint, leathery tip with a pad underneath
  const fin=(x,sp)=>{const b=new THREE.Group();b.position.set(x,.05,0);b.rotation.z=sp;H.add(b);b.add(khBox(.05,.064,.05,mat,.032));
@@ -2740,12 +2740,12 @@ function gtHand(mat,td,wrist){const H=new THREE.Group(),K=knuckleMats();
  // chunky thumb from the side of the palm, pointing across toward the other hand
  const th=new THREE.Group();th.position.set(td*.062,-.012,0);th.rotation.z=-td*(Math.PI/2-.35);H.add(th);th.add(khBox(.046,.048,.046,mat,.024));
  const th2=new THREE.Group();th2.position.y=.048;th.add(th2);const tj=new THREE.Mesh(new THREE.SphereGeometry(.019,10,8),mat);th2.add(tj);th2.add(khBox(.042,.04,.042,mat,.02));th2.add(khBox(.04,.02,.04,K.skin,.05));
- H.userData={f1,f2,th,th2,td};return H}
+ H.userData={f1,f2,th,th2,td,wa};return H}
 function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}// exact Gorilla Tag style hand (see gtHand)
  const sd=h===0?-1:1,ts=-sd,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
  const hand=new THREE.Group();hand.rotation.set(-.35,0,sd*.12);m.add(hand);
  const fur=gtHandMat(new THREE.Color(fc).multiplyScalar(.62)),H=gtHand(fur,ts,true);H.rotation.x=-Math.PI/2;H.position.z=.01;hand.add(H);const U=H.userData;
- m.userData={idx:ts>0?U.f1:U.f2,mid:ts>0?U.f2:U.f1,th:U.th,th2:U.th2,td:ts,fur,c:[0,0,0],hand,sd};m.scale.setScalar(1.1);m.position.set(0,-.012,.02);g.add(m);XR.hm[h]=m}
+ m.userData={idx:ts>0?U.f1:U.f2,mid:ts>0?U.f2:U.f1,th:U.th,th2:U.th2,td:ts,fur,c:[0,0,0],hand,sd,wa:U.wa};m.scale.setScalar(1.45);m.position.set(0,-.012,.02);g.add(m);XR.hm[h]=m}
 function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&s.gamepad,B=gp&&gp.buttons||[];const val=i=>B[i]?(B[i].pressed?1:B[i].value||0):0,tch=i=>B[i]&&(B[i].touched||B[i].pressed)?1:0;
  // grip -> outer finger, trigger -> index finger, face buttons / stick touch -> thumb
  const tg=[Math.max(val(1)),Math.max(val(0)),Math.max(tch(3),tch(4),tch(5),val(3),val(4),val(5))];if(m.userData.hold){tg[0]=1;tg[2]=Math.max(tg[2],.8);tg[1]=m.userData.hold==='gun'?Math.max(.3,tg[1]):1}/* holding something: fist closed around it, index finger rests on the trigger */const U=m.userData,k=Math.min(1,dt*22);for(let i=0;i<3;i++)U.c[i]+=(tg[i]-U.c[i])*k;
@@ -2945,7 +2945,23 @@ const RVHL={L:null,p0:null,i0:0,d0:0};
 function rvHandLight(){if(!RVHL.L){scene.traverse(o=>{if(!RVHL.L&&o.isPointLight)RVHL.L=o});if(!RVHL.L)return;RVHL.p0=RVHL.L.position.clone();RVHL.i0=RVHL.L.intensity;RVHL.d0=RVHL.L.distance}
  const L=RVHL.L,inBus=XR.on&&(!BR.on||BR.ph==='wait')&&state==='lobby';
  if(inBus){vrHeadW(XHD);XR.cam.getWorldQuaternion(XQ);const f=RVF.set(0,.35,-.25).applyQuaternion(XQ).multiplyScalar(XR.S);L.position.set(XHD.x+f.x,XHD.y+f.y,XHD.z+f.z);L.intensity=1.6;L.distance=5*XR.S}else if(L.intensity!==RVHL.i0||!L.position.equals(RVHL.p0)){L.position.copy(RVHL.p0);L.intensity=RVHL.i0;L.distance=RVHL.d0}}
-function vrPost(dt){try{rvFpsTick()}catch(_){}try{rvHandLight()}catch(_){}const rig=XR.rig;
+// first-person arms: blocky fur arms from your shoulders to your wrists (two-bone, elbow bends down/out), so you see your arm connected to your body
+const XA={m:null,v:[0,1,2,3,4,5,6,7].map(()=>new THREE.Vector3())};
+function vrArmsBuild(){const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);const s=new THREE.SphereGeometry(.5,10,8);XA.m=[];
+ for(let h=0;h<2;h++){const m0=XR.hm[h]&&XR.hm[h].userData.fur||gtHandMat();const up=new THREE.Mesh(g,m0),lo=new THREE.Mesh(g,m0),el=new THREE.Mesh(s,m0),sh=new THREE.Mesh(s,m0);for(const o of[up,lo,el,sh]){o.castShadow=true;o.frustumCulled=false;o.visible=false;scene.add(o)}XA.m.push({up,lo,el,sh,mat:m0})}
+ XR.arms=XA.m.flatMap(a=>[a.up,a.lo,a.el,a.sh])}
+function vrSeg(o,A,B,w,d){const V=XA.v[7].subVectors(B,A),L=V.length();if(L<1e-4){o.visible=false;return}o.position.copy(A);o.quaternion.setFromUnitVectors(XA.v[6].set(0,1,0),V.multiplyScalar(1/L));o.scale.set(w,L,d);o.visible=true}
+function vrArmsTick(){if(!XA.m){if(!XR.on||!XR.hm[0]||!XR.hm[1])return;vrArmsBuild()}
+ const S=XR.S||1;let any=false;
+ if(XR.on){vrHeadW(XHD);XR.cam.getWorldQuaternion(XQ);const F=XA.v[0].set(0,0,-1).applyQuaternion(XQ);F.y=0;if(F.lengthSq()<1e-6)F.set(0,0,-1);F.normalize();const Rt=XA.v[1].set(-F.z,0,F.x);
+  for(let h=0;h<2;h++){const a=XA.m[h],hm=XR.hm[h],wa=hm&&hm.userData.wa;const vis=!!(wa&&hm.visible&&hm.parent&&hm.parent.visible&&state!=='menu');if(!vis){a.up.visible=a.lo.visible=a.el.visible=a.sh.visible=false;continue}any=true;
+   if(hm.userData.fur&&a.mat!==hm.userData.fur){a.mat=hm.userData.fur;a.up.material=a.lo.material=a.el.material=a.sh.material=a.mat}
+   const sd=h?1:-1,W=wa.getWorldPosition(XA.v[2]),Sh=XA.v[3].set(XHD.x,XHD.y-.3*S,XHD.z).addScaledVector(Rt,sd*.2*S).addScaledVector(F,-.07*S);
+   const L1=.3*S,L2=.28*S,D=XA.v[4].subVectors(W,Sh),d=Math.max(1e-4,D.length());D.multiplyScalar(1/d);const E=XA.v[5];
+   if(d>=L1+L2*.999)E.copy(Sh).addScaledVector(D,d*L1/(L1+L2));else{const x=(L1*L1-L2*L2+d*d)/(2*d),y=Math.sqrt(Math.max(0,L1*L1-x*x));const P=XA.v[6].set(0,-1,0).addScaledVector(Rt,sd*.55).addScaledVector(F,-.25);P.addScaledVector(D,-P.dot(D));if(P.lengthSq()<1e-6)P.set(0,-1,0);P.normalize();E.copy(Sh).addScaledVector(D,x).addScaledVector(P,y)}
+   vrSeg(a.up,Sh,E,.15*S,.12*S);vrSeg(a.lo,E,W,.135*S,.105*S);a.el.position.copy(E);a.el.scale.setScalar(.135*S);a.el.visible=true;a.sh.position.copy(Sh);a.sh.scale.setScalar(.16*S);a.sh.visible=true}}
+ if(!any)for(const a of XA.m)a.up.visible=a.lo.visible=a.el.visible=a.sh.visible=false}
+function vrPost(dt){try{vrArmsTick()}catch(e){if(!window.__aE){window.__aE=1;console.error(e)}}try{rvFpsTick()}catch(_){}try{rvHandLight()}catch(_){}const rig=XR.rig;
  if(!vrFree()){// carried by the game (car seat, bus, parachute, menus): keep your head over the player position
   let tx=P.p.x,ty=P.p.y,tz=P.p.z;if(BR.on&&P.dead&&BR.spec){// duos: spectate your teammate (float a few meters behind them) instead of staying stuck at your death spot
    const m=brMateEnt(true);if(m){tx=m.p.x+Math.sin(XR.ryaw)*4;ty=m.p.y+1;tz=m.p.z+Math.cos(XR.ryaw)*4}}
@@ -3024,7 +3040,7 @@ function apeIK(a,tw){const par=a.parent,el=a.userData.el;if(!par||!el)return;con
  let zL=f.lengthSq()>1e-8?IKZ.copy(f).normalize().negate():IKZ.crossVectors(ax,yL).normalize();const xL=IKX.crossVectors(yL,zL).normalize();zL=IKZ.crossVectors(xL,yL).normalize();IKM.makeBasis(xL,yL,zL);a.quaternion.setFromRotationMatrix(IKM);el.rotation.set(th,0,0)}
 // your own legless giant body, only for the lobby mirror while in VR
 function vrMirrorPose(on,sv0){const v=PV;if(!on){v.g.scale.setScalar(1);vrGtBody(v,false);v.g.position.copy(sv0.p);v.g.rotation.y=sv0.ry;sv0.ui.forEach(([o,vis])=>o.visible=vis);return}
- const st={p:v.g.position.clone(),ry:v.g.rotation.y,ui:[XR.toast.m,XR.ip.m,XR.calP.m,XR.menu.m,XR.hud.m,XR.laser,XR.ptr,XR.gun].concat(XR.hm.filter(Boolean)).concat(VH.el?[VH.el.m]:[]).map(o=>[o,o.visible])};st.ui.forEach(([o])=>o.visible=false);vrHeadW(XHD);const hH=XHD.y-P.p.y,sc=Math.max(1.4,Math.min(2.4,hH/1.85));
+ const st={p:v.g.position.clone(),ry:v.g.rotation.y,ui:[XR.toast.m,XR.ip.m,XR.calP.m,XR.menu.m,XR.hud.m,XR.laser,XR.ptr,XR.gun].concat(XR.hm.filter(Boolean)).concat(XR.arms||[]).concat(VH.el?[VH.el.m]:[]).map(o=>[o,o.visible])};st.ui.forEach(([o])=>o.visible=false);vrHeadW(XHD);const hH=XHD.y-P.p.y,sc=Math.max(1.4,Math.min(2.4,hH/1.85));
  apeReset(v);v.g.scale.setScalar(sc);vrGtBody(v,true);v.g.position.set(XHD.x,P.p.y+hH-1.8*sc,XHD.z);v.g.rotation.y=yaw+Math.PI;if(v.gun)v.gun.visible=false;v.g.updateMatrixWorld(true);
  for(const [h,ai] of[[1,0],[0,1]]){const w=vrHandW(h,XH);if(w)apeIK(v.arms[ai],w)}v.hd.rotation.x=-pitch*.7;vrGtHands(v);
  v.g.updateMatrixWorld(true);return st}
@@ -3886,7 +3902,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='Battle Royale in VR for Meta Quest 3 / 3S. Type your name, then press ENTER VR. You start in the Battle Bus: touch Solos, Duos, Trios or Squads to join a match. The computer at the back of the bus is for private codes. No legs: move by pushing the ground and walls with your hands. Trigger shoots, grip opens, B reloads, X switches item, Y opens the menu.';setTimeout(()=>{try{buildBR()}catch(e){console.error(e)}},60);rvAutoInit()}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.rvName){myName=sv.rvName;$('nmi').value=sv.rvName}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=11;/* Knuckle Royale VR build (royale/ver.json) */
+const BUILD=12;/* Knuckle Royale VR build (royale/ver.json) */
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
