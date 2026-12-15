@@ -2705,16 +2705,19 @@ function gtHand(mat,td,wrist){const H=new THREE.Group(),K=knuckleMats();
  const th=new THREE.Group();th.position.set(td*.062,-.012,0);th.rotation.z=-td*(Math.PI/2-.35);H.add(th);th.add(khBox(.046,.048,.046,mat,.024));
  const th2=new THREE.Group();th2.position.y=.048;th.add(th2);const tj=new THREE.Mesh(new THREE.SphereGeometry(.019,10,8),mat);th2.add(tj);th2.add(khBox(.042,.04,.042,mat,.02));th2.add(khBox(.04,.02,.04,K.skin,.05));
  H.userData={f1,f2,th,th2,td,wa};return H}
+// first-person hand size = the standard Gorilla Tag fan-game hand (palm 0.13 m wide, wrist band to fingertip 0.25 m in real meters; the hands are children of the rig, so this does not grow with XR.S)
+const XHS=1;
 function vrHandModel(h,g){if(XR.hm[h]){g.add(XR.hm[h]);return}// exact Gorilla Tag style hand (see gtHand)
  const sd=h===0?-1:1,ts=-sd,m=new THREE.Group(),fc=(FUR[(sv.eq&&sv.eq.f)|0]||FUR[0])[1];
  const hand=new THREE.Group();hand.rotation.set(-.35,0,sd*.12);m.add(hand);
  const fur=gtHandMat(new THREE.Color(fc).multiplyScalar(.62)),H=gtHand(fur,ts,true);H.rotation.x=-Math.PI/2;H.position.z=.01;hand.add(H);const U=H.userData;
- m.userData={idx:ts>0?U.f1:U.f2,mid:ts>0?U.f2:U.f1,th:U.th,th2:U.th2,td:ts,fur,c:[0,0,0],hand,sd,wa:U.wa};m.scale.setScalar(1.45);m.position.set(0,-.012,.02);g.add(m);XR.hm[h]=m}
+ m.userData={idx:ts>0?U.f1:U.f2,mid:ts>0?U.f2:U.f1,th:U.th,th2:U.th2,td:ts,fur,c:[0,0,0],hand,sd,wa:U.wa};m.scale.setScalar(XHS);m.position.set(0,-.012,.02);m.userData.p0=m.position.clone();g.add(m);XR.hm[h]=m}
 function vrHandCurl(h,dt){const m=XR.hm[h];if(!m)return;const s=XR.src[h],gp=s&&s.gamepad,B=gp&&gp.buttons||[];const val=i=>B[i]?(B[i].pressed?1:B[i].value||0):0,tch=i=>B[i]&&(B[i].touched||B[i].pressed)?1:0;
  // grip -> outer finger, trigger -> index finger, face buttons / stick touch -> thumb
  const tg=[Math.max(val(1)),Math.max(val(0)),Math.max(tch(3),tch(4),tch(5),val(3),val(4),val(5))];if(m.userData.hold){tg[0]=1;tg[2]=Math.max(tg[2],.8);tg[1]=m.userData.hold==='gun'?Math.max(.3,tg[1]):1}/* holding something: fist closed around it, index finger rests on the trigger */const U=m.userData,k=Math.min(1,dt*22);for(let i=0;i<3;i++)U.c[i]+=(tg[i]-U.c[i])*k;
  const [cm,ci,ct]=U.c;U.mid[0].rotation.x=-cm*1.15;U.mid[1].rotation.x=-cm*1.35;U.idx[0].rotation.x=-ci*1.15;U.idx[1].rotation.x=-ci*1.35;U.th.rotation.y=U.td*ct*.9;U.th2.rotation.y=U.td*ct*.9;
- XR.curlT[h]=Math.max(0,(XR.curlT[h]||0)-dt);const sq=XR.curlT[h]>0?1-XR.curlT[h]/.18:1;m.scale.set(1.05*(1+.1*(1-sq)),1.05*(1-.12*(1-sq)),1.05)}
+ XR.curlT[h]=Math.max(0,(XR.curlT[h]||0)-dt);const sq=XR.curlT[h]>0?1-XR.curlT[h]/.18:1;m.scale.set(XHS*(1+.1*(1-sq)),XHS*(1-.12*(1-sq)),XHS);
+ if(U.p0&&(U.glT!==tt||U.hold==='gun'))m.position.copy(U.p0)}// hand follower offset only while vrMove runs (GorillaLocomotion)
 function vrStart(){XR.on=true;if(R.shadowMap.type!==THREE.PCFShadowMap){XR.st0=R.shadowMap.type;R.shadowMap.type=THREE.PCFShadowMap;scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)})}try{closeMenu()}catch(_){}XR.tp0=sv.tp;sv.tp=0;XR.lastP=null;XR.vel.set(0,0,0);XR.held=[null,null];firing=false;try{document.exitPointerLock()}catch(_){}
  try{const l=R.xr.getSession().renderState.baseLayer;if(l&&'fixedFoveation' in l)l.fixedFoveation=1}catch(_){}try{const se=R.xr.getSession(),fr=se.supportedFrameRates;if(se.updateTargetFrameRate&&fr&&fr.length){const want=[...fr].filter(f=>f>=72).sort((a,b)=>a-b)[0];if(want)se.updateTargetFrameRate(want).catch(()=>{})}}catch(_){}
  $('ov').style.display='none';if(state==='menu'||state==='over')enterLobby();XR.recT=.35;XR.S=sv.vrS>1?sv.vrS:1.6;XR.F=sv.vrF>=0?+sv.vrF:0;vrRecenter();XR.cal=true;toast('No legs! Push the ground and walls with your hands to move and jump. Y = menu',6)}
@@ -2738,42 +2741,100 @@ function vrPen(w,r,out){out.set(0,0,0);let hit=false;const px=w.x,py=w.y,pz=w.z;
  const BL1=bxNear(px,pz),BL2=BXG.big,bn1=BL1.length,bn=bn1+BL2.length;for(let bi=0;bi<bn;bi++){const b=bi<bn1?BL1[bi]:BL2[bi-bn1];const dx=x-b.x,dz=z-b.z;if(Math.abs(dx)>=b.hw+r||Math.abs(dz)>=b.hd+r)continue;const dy=y-b.y;if(Math.abs(dy)>=b.hh+r)continue;
   const ox=b.hw+r-Math.abs(dx),oy=b.hh+r-Math.abs(dy),oz=b.hd+r-Math.abs(dz);if(oy<=ox&&oy<=oz){const k=(Math.sign(dy)||1)*oy;out.y+=k;y+=k}else if(ox<=oz){const k=(Math.sign(dx)||1)*ox;out.x+=k;x+=k}else{const k=(Math.sign(dz)||1)*oz;out.z+=k;z+=k}hit=true}
  return hit}
-const XPEN=new THREE.Vector3(),XACC=new THREE.Vector3(),XH=new THREE.Vector3(),XHD=new THREE.Vector3();
-// Gorilla Tag style locomotion: hands that touch a surface stay put, so pushing them moves your body; letting go keeps your momentum
-function vrMove(dt){const rig=XR.rig,S=XR.S,r=.07*S;dt=Math.min(dt,.05);
- XR.vel.y-=15.5*dt;rig.position.addScaledVector(XR.vel,dt);rig.updateMatrixWorld(true);
- XACC.set(0,0,0);let n=0;
- // A hand only grips while it is pressing into a surface (no pull-back when you lift it: lifting releases right away).
- // While gripping, the hand holds its spot ALONG the surface (that is what moves you), slides a little, and slips if dragged very fast.
- const skin=.006*S,slipV=5.5*S*dt;
- for(let h=0;h<2;h++){const w=vrHandW(h,XH);if(!w){XR.stuck[h]=false;continue}const an=XR.anc[h],was=XR.stuck[h];
-  // contact test: a gripping hand keeps contact within a tiny skin so it does not flicker on/off when resting on the ground
-  if(w.distanceTo(vrHeadW(XHD))>1.3*S||!vrPen(w,was?r+skin:r,XPEN)){XR.stuck[h]=false;continue}
-  // normal push: only the part that is really inside the surface
-  const pl=XPEN.length();let nx=0,ny=1,nz=0;if(pl>1e-6){nx=XPEN.x/pl;ny=XPEN.y/pl;nz=XPEN.z/pl}const push=Math.max(0,pl-(was?skin:0));XV2.set(nx*push,ny*push,nz*push);
-  if(was){// tangential friction: pull the body so the hand stays where it gripped (along the surface only, never into/away from it)
-   XV.subVectors(an,w);const dn=XV.x*nx+XV.y*ny+XV.z*nz;XV.x-=nx*dn;XV.y-=ny*dn;XV.z-=nz*dn;
-   XV.multiplyScalar(.97);// hands slide a tiny bit instead of being glued
-   const L=XV.length();if(L>slipV)XV.multiplyScalar(slipV/L);// dragged sideways too fast: the hand slips
-   XV2.add(XV)}
-  else{XR.curlT[h]=.18;vrBuzz(h,.35,25)}
-  XR.stuck[h]=true;an.copy(w).add(XV2);XACC.add(XV2);n++}
- const wasC=XR.contact;XR.contact=n>0;
- if(n){XACC.multiplyScalar(1/n);if(P.kn){XACC.x*=.35;XACC.z*=.35}rig.position.add(XACC);if(XACC.y>0&&XR.vel.y<0)XR.vel.y=0;
-  const dl=XACC.length();if(dl>1e-5){const k=XACC.dot(XR.vel)/dl;if(k<0)XR.vel.addScaledVector(XACC,-k/dl)}}
- // body (feet + torso under the head) against floors and walls
- rig.updateMatrixWorld(true);vrHeadW(XHD);const e=XR.tmpE,fo=XR.F*S;e.p.set(XHD.x,rig.position.y+fo,XHD.z);e.v.set(0,0,0);const bx=e.p.x,by=e.p.y,bz=e.p.z;phys(e,0);rig.position.x+=e.p.x-bx;rig.position.y+=e.p.y-by;rig.position.z+=e.p.z-bz;XR.grounded=!!e.grounded;
- if(XR.grounded&&XR.vel.y<0)XR.vel.y=0;
- // stick walking (optional) and ground friction
- if(n||XR.grounded){const f=Math.max(0,1-(n?14:7)*dt);XR.vel.x*=f;XR.vel.z*=f;if(n)XR.vel.y*=f}
- // momentum from arm swings: on release keep the average speed your hands pushed you with over the last few contact frames (capped)
- rig.updateMatrixWorld(true);XR.hist.push([tt,rig.position.x,rig.position.y,rig.position.z,n>0]);while(XR.hist.length>7)XR.hist.shift();
- if(wasC&&!n){const H=XR.hist;let j=H.length-2;while(j>0&&H[j-1][4])j--;const a=H[j],b=H[H.length-2];const T=b?b[0]-a[0]:0;
-  if(b&&b[4]&&T>.01){XV.set((b[1]-a[1])/T,(b[2]-a[2])/T,(b[3]-a[3])/T);XV.multiplyScalar(1.1);const L=XV.length(),mxs=P.kn?2.5:Math.min(12,6.5*S);if(L>mxs)XV.multiplyScalar(mxs/L);if(L>.8)XR.vel.copy(XV)}}
- // the grip point is where the hand really ended up this frame (after both hands were averaged and the body hit walls),
- // so a hand never builds up stretch that pins you or yanks you later
- for(let h=0;h<2;h++)if(XR.stuck[h]){const w=vrHandW(h,XH);if(w)XR.anc[h].copy(w)}
- // wall/edge clamps from the map bounds
+// ---- GorillaLocomotion port (Another Axiom, MIT, github.com/Another-Axiom/GorillaLocomotion Player.cs) ----
+// Same algorithm and constants as the Gorilla Tag fan games. Their meters are scale-1 player meters; ours are scaled by XR.S.
+const GLC={r:.05,arm:1.5,un:1,pr:.995,sl:.03,sl1:.001,vh:8,vl:.3,mj:6.5,jm:1.1,hr:.15,g:9.8};
+// sphere casts against our collision world: the ground (y=0) and every box (AABB, rounded by the sphere radius properly).
+// Like Unity's Physics.SphereCast / Raycast: a collider the sphere/ray already overlaps at the start is ignored.
+const GLH={t:0,n:new THREE.Vector3(),p:new THREE.Vector3()},GLA=[],GLc=[0,0,0],GLe=[0,0,0],GLo=[0,0,0],GLd=[0,0,0];let GLs=1;
+function glBox(b,r,mx){const c=GLc,e=GLe,o=GLo,d=GLd;c[0]=b.x;c[1]=b.y;c[2]=b.z;e[0]=b.hw;e[1]=b.hh;e[2]=b.hd;
+ let q2=0;for(let i=0;i<3;i++){const q=o[i]-Math.max(c[i]-e[i],Math.min(o[i],c[i]+e[i]));q2+=q*q}if(q2<=r*r)return -1;// starts touching/inside: ignored
+ let t0=-1e30,t1=1e30;for(let i=0;i<3;i++){const lo=c[i]-e[i]-r,hi=c[i]+e[i]+r;if(Math.abs(d[i])<1e-12){if(o[i]<lo||o[i]>hi)return -1;continue}let a=(lo-o[i])/d[i],bb=(hi-o[i])/d[i];if(a>bb){const s=a;a=bb;bb=s}if(a>t0)t0=a;if(bb<t1)t1=bb}
+ if(t0>t1||t1<0||t0>mx)return -1;
+ if(t0>=0){let n=0;for(let i=0;i<3;i++)if(Math.abs(o[i]+d[i]*t0-c[i])>e[i]+1e-9)n++;if(n<=1||r<=0)return t0}// face (the entry axis is the one outside)
+ if(r<=0)return -1;
+ // edge / corner region of the rounded box: capsules along the 12 edges (cylinders) and spheres at the 8 corners
+ let best=1e30;const r2=r*r;
+ for(let k=0;k<8;k++){const sx=c[0]+(k&1?e[0]:-e[0]),sy=c[1]+(k&2?e[1]:-e[1]),sz=c[2]+(k&4?e[2]:-e[2]),mxx=o[0]-sx,my=o[1]-sy,mz=o[2]-sz,B=mxx*d[0]+my*d[1]+mz*d[2],C=mxx*mxx+my*my+mz*mz-r2;if(C>0&&B>0)continue;const D=B*B-C;if(D<0)continue;const t=-B-Math.sqrt(D);if(t>=0&&t<best)best=t}
+ for(let a=0;a<3;a++){const u=(a+1)%3,v=(a+2)%3,A=d[u]*d[u]+d[v]*d[v];if(A<1e-12)continue;for(let k=0;k<4;k++){const pu=c[u]+(k&1?e[u]:-e[u]),pv=c[v]+(k&2?e[v]:-e[v]),mu=o[u]-pu,mv=o[v]-pv,B=mu*d[u]+mv*d[v],C=mu*mu+mv*mv-r2,D=B*B-A*C;if(D<0)continue;const t=(-B-Math.sqrt(D))/A;if(t<0||t>=best)continue;if(Math.abs(o[a]+d[a]*t-c[a])<=e[a])best=t}}
+ return best<=mx?best:-1}
+function glAdd(L,s){for(let i=0;i<L.length;i++){const b=L[i];if(b._gls!==s){b._gls=s;GLA.push(b)}}}
+function glSC(o,dir,r,mx){// sphere cast (r=0: raycast). dir is unit length. Fills GLH (distance, normal, contact point).
+ if(!(mx>0))return false;GLo[0]=o.x;GLo[1]=o.y;GLo[2]=o.z;GLd[0]=dir.x;GLd[1]=dir.y;GLd[2]=dir.z;let bt=1e30,hb=null;
+ if(o.y>r&&dir.y<-1e-9){const t=(o.y-r)/-dir.y;if(t<=mx){bt=t;hb=0}}// ground
+ const ex=o.x+dir.x*mx,ez=o.z+dir.z*mx,s=++GLs;GLA.length=0;
+ glAdd(bxNear(o.x,o.z),s);if(Math.floor(ex/BXG.C)!==Math.floor(o.x/BXG.C)||Math.floor(ez/BXG.C)!==Math.floor(o.z/BXG.C))glAdd(bxNear(ex,ez),s);glAdd(BXG.big,s);
+ for(let i=0;i<GLA.length;i++){const b=GLA[i];if(b.nh)continue;/* nh: keyboard slabs (Royale computer) are poke-through, like GT's key triggers */const t=glBox(b,r,Math.min(mx,bt));if(t>=0&&t<bt){bt=t;hb=b}}
+ if(hb===null)return false;GLH.t=bt;const cx=o.x+dir.x*bt,cy=o.y+dir.y*bt,cz=o.z+dir.z*bt;
+ if(hb===0){GLH.n.set(0,1,0);GLH.p.set(cx,0,cz);return true}
+ const px=Math.max(hb.x-hb.hw,Math.min(cx,hb.x+hb.hw)),py=Math.max(hb.y-hb.hh,Math.min(cy,hb.y+hb.hh)),pz=Math.max(hb.z-hb.hd,Math.min(cz,hb.z+hb.hd));GLH.p.set(px,py,pz);GLH.n.set(cx-px,cy-py,cz-pz);
+ if(GLH.n.lengthSq()<1e-14){// raycast hit: the face that was entered
+  const ax=[(cx-hb.x)/hb.hw,(cy-hb.y)/hb.hh,(cz-hb.z)/hb.hd],m=[Math.abs(ax[0]),Math.abs(ax[1]),Math.abs(ax[2])],i=m[0]>=m[1]&&m[0]>=m[2]?0:m[1]>=m[2]?1:2;GLH.n.set(i===0?Math.sign(ax[0]):0,i===1?Math.sign(ax[1]):0,i===2?Math.sign(ax[2]):0)}else GLH.n.normalize();return true}
+const GLV=[0,1,2,3,4,5,6,7].map(()=>new THREE.Vector3()),GLN=new THREE.Vector3();
+// CollisionsSphereCast
+function glCSC(st,r,mv,pr,out){const L=mv.length(),D=GLV[0];
+ if(L>1e-9&&glSC(st,D.copy(mv).multiplyScalar(1/L),r*pr,L+r*(1-pr))){const d1=GLH.t;out.copy(GLH.p).addScaledVector(GLH.n,r);GLN.copy(GLH.n);
+  const F=GLV[1].subVectors(out,st),fl=F.length();if(fl>1e-9){F.multiplyScalar(1/fl);
+   if(glSC(st,F,r*pr*pr,fl+r*(1-pr*pr))){out.copy(st).addScaledVector(F,Math.max(0,d1-r*(1-pr*pr)));GLN.copy(GLH.n)}
+   else if(glSC(st,F,0,fl+r*pr*pr*.999)){out.copy(st);GLN.copy(GLH.n);return true}}
+  return true}
+ if(L>1e-9&&glSC(st,D.copy(mv).multiplyScalar(1/L),0,L+r*pr*.999)){out.copy(st);GLN.copy(GLH.n);return true}
+ return false}
+// IterativeCollisionSphereCast
+function glICS(st,r,mv,pr,out,single){
+ if(glCSC(st,r*pr,mv,pr,out)){const first=GLV[2].copy(out),tg=GLV[3].copy(st).add(mv),pj=GLV[4].subVectors(tg,first);pj.addScaledVector(GLN,-pj.dot(GLN)).multiplyScalar(single?GLC.sl1:GLC.sl);
+  if(glCSC(first,r,pj,pr*pr,out))return true;const f2=GLV[5].copy(first).add(pj);
+  if(glCSC(f2,r,GLV[6].subVectors(tg,f2),pr*pr*pr,out))return true;out.copy(first);return true}
+ const L=mv.length();if(L>1e-9&&glCSC(st,r*pr*.66,GLV[7].copy(mv).multiplyScalar((L+r*pr*.34)/L),pr*.66,out)){out.copy(st);return true}
+ return false}
+const XPEN=new THREE.Vector3(),XACC=new THREE.Vector3(),XH=new THREE.Vector3(),XHD=new THREE.Vector3(),GLM=new THREE.Matrix4(),GLM2=new THREE.Matrix4(),GLCur=[new THREE.Vector3(),new THREE.Vector3()],GLRaw=[new THREE.Vector3(),new THREE.Vector3()],GLF=[new THREE.Vector3(),new THREE.Vector3()],GLT=new THREE.Vector3(),GLQ=new THREE.Quaternion(),GLI=[new THREE.Vector3(),new THREE.Vector3()],GLW=[0,1,2,3,4].map(()=>new THREE.Vector3());
+// CurrentHandPosition: controller position, kept within maxArmLength of the head
+function glCur(h,head){const w=vrHandW(h,GLRaw[h]);if(!w)return null;const c=GLCur[h].copy(w),d=c.distanceTo(head),m=GLC.arm*XR.S;if(d>=m)c.sub(head).multiplyScalar(m/d).add(head);return c}
+// Gorilla Tag locomotion (GorillaLocomotion Player.Update, ported 1:1): a hand that touches a surface stays where it touched,
+// so moving it moves your body; your body keeps the average speed of the last 8 frames (x1.1, capped) when you let go.
+function vrMove(dt){const rig=XR.rig,S=XR.S,r=GLC.r*S,pr=GLC.pr;dt=Math.min(dt,.05);if(!(dt>0))return;
+ rig.updateMatrixWorld(true);
+ // our world can move the rig (teleports, snap turn, recenter, calibration): carry the remembered hand/head/body points along with it.
+ // After a pause (car, skydive, menus) start fresh.
+ if(!XR.glL||tt-XR.glTT>.15||tt<XR.glTT){XR.glL={hd:new THREE.Vector3(),bp:new THREE.Vector3(),M:new THREE.Matrix4(),ok:[false,false]};XR.stuck=[false,false];XR.hist=[];vrHeadW(XR.glL.hd);XR.glL.bp.copy(rig.position);XR.glL.M.copy(rig.matrixWorld)}
+ const G=XR.glL;GLM2.copy(G.M).invert();GLM.multiplyMatrices(rig.matrixWorld,GLM2);
+ {const e=GLM.elements;let dif=0;for(let i=0;i<16;i++)dif+=Math.abs(e[i]-(i%5===0?1:0));if(dif>1e-7){G.hd.applyMatrix4(GLM);G.bp.applyMatrix4(GLM);XR.anc[0].applyMatrix4(GLM);XR.anc[1].applyMatrix4(GLM);if(XR.hist.length===GLC.vh){const q=GLQ.setFromRotationMatrix(GLM);for(const v of XR.hist)v.applyQuaternion(q);XR.havg.applyQuaternion(q)}}}
+ if(XR.hist.length!==GLC.vh){XR.hist=[];for(let i=0;i<GLC.vh;i++)XR.hist.push(new THREE.Vector3());XR.hi=0;XR.havg=new THREE.Vector3()}
+ // Rigidbody step (Unity FixedUpdate): gravity, velocity, then the body collider (feet + torso under the head) against floors and walls
+ XR.vel.y-=GLC.g*S*dt;rig.position.addScaledVector(XR.vel,dt);rig.updateMatrixWorld(true);
+ {vrHeadW(XHD);const e=XR.tmpE,fo=XR.F*S;e.p.set(XHD.x,rig.position.y+fo,XHD.z);e.v.set(0,0,0);const bx=e.p.x,by=e.p.y,bz=e.p.z;phys(e,0);rig.position.x+=e.p.x-bx;rig.position.y+=e.p.y-by;rig.position.z+=e.p.z-bz;XR.grounded=!!e.grounded;
+  if(XR.grounded){if(XR.vel.y<0)XR.vel.y=0;const f=Math.max(0,1-7*dt);XR.vel.x*=f;XR.vel.z*=f}if(e.hit){const k=Math.max(0,1-12*dt);XR.vel.x*=k;XR.vel.z*=k}rig.updateMatrixWorld(true)}
+ // ---- Player.Update ----
+ const head=vrHeadW(XHD),was=[XR.stuck[0],XR.stuck[1]],col=[false,false],fi=GLI,cur=[null,null];fi[0].set(0,0,0);fi[1].set(0,0,0);
+ for(let h=0;h<2;h++){const c=glCur(h,head);cur[h]=c;if(!c){XR.stuck[h]=was[h]=false;G.ok[h]=false;continue}
+  if(!G.ok[h]||c.distanceTo(XR.anc[h])>3*GLC.arm*S){XR.anc[h].copy(c);XR.stuck[h]=was[h]=false;G.ok[h]=true}// controller just appeared (or the game moved it somewhere far): start this hand where it is
+  const mv=GLT.subVectors(c,XR.anc[h]);mv.y-=2*GLC.g*S*dt*dt;
+  if(glICS(XR.anc[h],r,mv,pr,GLF[h],true)){if(was[h])fi[h].subVectors(XR.anc[h],c);else fi[h].subVectors(GLF[h],c);XR.vel.set(0,0,0);col[h]=true}}
+ const both=(col[0]||was[0])&&(col[1]||was[1]);
+ const rbm=XACC.copy(fi[0]).add(fi[1]);if(both)rbm.multiplyScalar(.5);
+ if(P.kn){rbm.x*=.35;rbm.z*=.35}// knocked down in Royale: crawl slowly
+ // check valid head movement
+ {const hr=GLC.hr*S,mv=GLT.copy(head).add(rbm).sub(G.hd),out=GLW[0];
+  if(mv.lengthSq()>1e-12&&glICS(G.hd,hr,mv,pr,out,false)){rbm.subVectors(out,G.hd);const v=GLW[1].copy(head).sub(G.hd).add(rbm),L=v.length();
+   if(L>1e-9&&glSC(G.hd,v.multiplyScalar(1/L),0,L+hr*pr*.999))rbm.subVectors(G.hd,head)}}
+ if(rbm.lengthSq()>0){rig.position.add(rbm);rig.updateMatrixWorld(true)}
+ vrHeadW(G.hd);
+ // final hand positions
+ for(let h=0;h<2;h++){const c=cur[h]=glCur(h,G.hd);if(!c)continue;const mv=GLT.subVectors(c,XR.anc[h]);
+  if(glICS(XR.anc[h],r,mv,pr,GLF[h],!both)){XR.anc[h].copy(GLF[h]);col[h]=true}else XR.anc[h].copy(c)}
+ // StoreVelocities: rolling average of the body velocity over the last 8 frames
+ {XR.hi=(XR.hi+1)%GLC.vh;const old=XR.hist[XR.hi],cv=GLW[2].subVectors(rig.position,G.bp).multiplyScalar(1/dt);XR.havg.addScaledVector(GLW[3].subVectors(cv,old),1/GLC.vh);old.copy(cv);G.bp.copy(rig.position)}
+ // launch: while a hand touches and the body moves faster than the velocity limit, the body gets that speed (x1.1, capped)
+ if(col[0]||col[1]){const a=XR.havg,L=a.length(),mj=P.kn?2.5:GLC.mj*S;if(L>GLC.vl*S){if(L*GLC.jm>mj)XR.vel.copy(a).multiplyScalar(mj/L);else XR.vel.copy(a).multiplyScalar(GLC.jm)}}
+ // unstick a hand that got left far behind (arm stretched past the unstick distance) when nothing is between the head and the hand
+ for(let h=0;h<2;h++){const c=cur[h];if(!c||!col[h])continue;if(c.distanceTo(XR.anc[h])>GLC.un*S){const v=GLW[3].subVectors(c,G.hd),L=v.length();if(!(L>r&&glSC(G.hd,v.multiplyScalar(1/L),r*pr,L-r))){XR.anc[h].copy(c);col[h]=false}}}
+ // hand followers: the hands you see sit at the hand position (on the surface, never through it)
+ for(let h=0;h<2;h++){const m=XR.hm[h],g=XR.grip[h];if(!m||!g||!cur[h])continue;const U=m.userData;if(!U.p0)U.p0=m.position.clone();
+  if(col[h]&&!was[h]){XR.curlT[h]=.18;vrBuzz(h,.35,25)}
+  GLQ.copy(rig.quaternion).multiply(g.quaternion).invert();const off=GLW[4].subVectors(XR.anc[h],GLRaw[h]).applyQuaternion(GLQ).multiplyScalar(1/S);
+  if(U.hold==='gun')off.set(0,0,0);m.position.copy(U.p0).add(off);U.glT=tt}
+ XR.stuck[0]=col[0];XR.stuck[1]=col[1];const n=(col[0]?1:0)+(col[1]?1:0);XR.contact=n>0;
+ G.M.copy(rig.matrixWorld);XR.glTT=tt;
  vrHeadW(XHD);P.p.set(XHD.x,rig.position.y+XR.F*S,XHD.z);P.v.copy(XR.vel);P.grounded=XR.grounded||n>0;(XR.lastP||(XR.lastP=new THREE.Vector3())).copy(P.p);
  // tag with your hands when you are IT
  if(state==='play'&&mode==='tag'&&P.it&&P.stun<=0)for(let h=0;h<2;h++){const w=vrHandW(h,XH);if(!w)continue;for(const b of ents){if(b.isP||b.it||b.off||b.dead||(b.isR&&!b.act))continue;if(Math.hypot(w.x-b.p.x,w.z-b.p.z)<.75&&w.y>b.p.y-.2&&w.y<b.p.y+2.1){snd('tag');setIt(b,true);b.stun=1.6;if(b.isR&&room){pendHit={to:b.peerId,n:++hitN};lastNet=1}vrBuzz(h,.8,60)}}}}
@@ -3169,7 +3230,7 @@ else{
 dress();renderShop();setState('menu');$('cv').textContent=sv.coins;reset();$('st').textContent='';if(VRQ){vrInit();R.setAnimationLoop(loop);$('vrb').style.display='inline-block';$('msg').textContent='VR version for Meta Quest 3 / 3S: type your name, then press ENTER VR. No legs: move and jump only by pushing the ground and walls with your hands, like Gorilla Tag. Trigger shoots, grip opens, A drops from the bus and opens the parachute, B reloads, X switches item, Y opens the menu.'}else requestAnimationFrame(loop);
 $('go').textContent='Enter lobby';if(sv.name){myName=sv.name;$('nmi').value=sv.name}
 // ---- update check: shows an in-game notice when a newer build is live (never kicks anyone) ----
-const BUILD=141;
+const BUILD=142;
 let updSeen=0;
 function chkUpd(){if(location.protocol.indexOf('http')!==0)return;fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>BUILD)||updSeen>=j.v)return;updSeen=j.v;const b=$('nvb');b.style.display='flex';snd('ui')}).catch(()=>{})}
 $('nvx').onclick=e=>{e.stopPropagation();$('nvb').style.display='none'};$('nvr').onclick=e=>{e.stopPropagation();location.replace(location.pathname+'?v='+updSeen+'&r='+Date.now())};
